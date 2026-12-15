@@ -1,0 +1,122 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-open-swift
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.openswiftinterbankmessaging.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-open-swift")
+  (:iri-base "https://itonami.cloud/ns/open-swift-interbank-messaging#")
+
+  (class :open-swift-interbank-messaging/KinyuuKikan
+    (:extends [:kotoba/Resource])
+    (:implements [:open-swift-interbank-messaging/DomainGovernedArtifact])
+    (:primary-key :open-swift-interbank-messaging/entityId)
+    (:required [:open-swift-interbank-messaging/entityId :open-swift-interbank-messaging/bicCode :open-swift-interbank-messaging/institutionName :open-swift-interbank-messaging/countryCode :open-swift-interbank-messaging/registrationTimestamp :open-swift-interbank-messaging/isActive])
+    (:invariant "senderBic !== receiverBic && senderBic matches BIC pattern && receiverBic matches BIC pattern")
+    (:meaning "Guards that a remittance message always has valid sender and receiver BIC codes before submission."))
+
+  (class :open-swift-interbank-messaging/KokyakuSokinMessage
+    (:extends [:kotoba/Resource])
+    (:implements [:open-swift-interbank-messaging/DomainGovernedArtifact])
+    (:primary-key :open-swift-interbank-messaging/entityId)
+    (:required [:open-swift-interbank-messaging/entityId :open-swift-interbank-messaging/messageId :open-swift-interbank-messaging/senderBic :open-swift-interbank-messaging/receiverBic :open-swift-interbank-messaging/amount :open-swift-interbank-messaging/currencyCode :open-swift-interbank-messaging/remittanceTimestamp])
+    (:invariant "linkedMessage.status === 'PENDING' && riskScore >= 0.0 && riskScore <= 1.0")
+    (:meaning "Ensures screening decisions are only created for messages in PENDING status."))
+
+  (class :open-swift-interbank-messaging/KakuninTouhatsu
+    (:extends [:kotoba/Resource])
+    (:implements [:open-swift-interbank-messaging/DomainGovernedArtifact])
+    (:primary-key :open-swift-interbank-messaging/entityId)
+    (:required [:open-swift-interbank-messaging/entityId :open-swift-interbank-messaging/ackType :open-swift-interbank-messaging/reasonCode :open-swift-interbank-messaging/responseTimestamp :open-swift-interbank-messaging/processingDurationMs])
+    (:invariant "responseTimestamp - linkedMessage.remittanceTimestamp <= 24h")
+    (:meaning "Enforces that an acknowledgement is issued within the ISO 20022 processing window."))
+
+  (class :open-swift-interbank-messaging/ShinsuKettei
+    (:extends [:kotoba/Resource])
+    (:implements [:open-swift-interbank-messaging/DomainGovernedArtifact])
+    (:primary-key :open-swift-interbank-messaging/entityId)
+    (:required [:open-swift-interbank-messaging/entityId :open-swift-interbank-messaging/decisionResult :open-swift-interbank-messaging/riskScore :open-swift-interbank-messaging/screeningTimestamp :open-swift-interbank-messaging/dmnVersion :open-swift-interbank-messaging/isEscalated])
+    (:invariant "workflowState not in ['COMPLETED', 'FAILED'] || retryCount <= 3")
+    (:meaning "Prevents workflow state regression and ensures terminal states are not re-entered."))
+
+  (class :open-swift-interbank-messaging/KariKawariFlow
+    (:extends [:kotoba/Resource])
+    (:implements [:open-swift-interbank-messaging/DomainGovernedArtifact])
+    (:primary-key :open-swift-interbank-messaging/entityId)
+    (:required [:open-swift-interbank-messaging/entityId :open-swift-interbank-messaging/workflowState :open-swift-interbank-messaging/startedTimestamp :open-swift-interbank-messaging/completedTimestamp :open-swift-interbank-messaging/bpmnProcessId :open-swift-interbank-messaging/retryCount])
+    (:invariant "bicCode matches /^[A-Z]{4}[A-Z]{2}[A-Z0-9]{2}([A-Z0-9]{3}){1,3}$/ && no duplicate bicCode exists")
+    (:meaning "Validates BIC code format and prevents duplicate registrations."))
+
+  (class :open-swift-interbank-messaging/KikanTourokuRequest
+    (:extends [:kotoba/Resource])
+    (:implements [:open-swift-interbank-messaging/DomainGovernedArtifact])
+    (:primary-key :open-swift-interbank-messaging/entityId)
+    (:required [:open-swift-interbank-messaging/entityId :open-swift-interbank-messaging/proposedBic :open-swift-interbank-messaging/proposedName :open-swift-interbank-messaging/submittedTimestamp :open-swift-interbank-messaging/approvalStatus])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A form-based request to register a new financial institution into the BIC directory."))
+
+  (relation :open-swift-interbank-messaging/sokinMessageOriginatesFrom
+    (:from :open-swift-interbank-messaging/KokyakuSokinMessage)
+    (:to :open-swift-interbank-messaging/KinyuuKikan)
+    (:foreign-key :open-swift-interbank-messaging/entityId))
+
+  (relation :open-swift-interbank-messaging/sokinMessageAcknowledgedBy
+    (:from :open-swift-interbank-messaging/KokyakuSokinMessage)
+    (:to :open-swift-interbank-messaging/KakuninTouhatsu)
+    (:foreign-key :open-swift-interbank-messaging/entityId))
+
+  (relation :open-swift-interbank-messaging/sokinMessageScreenedVia
+    (:from :open-swift-interbank-messaging/KokyakuSokinMessage)
+    (:to :open-swift-interbank-messaging/ShinsuKettei)
+    (:foreign-key :open-swift-interbank-messaging/entityId))
+
+  (relation :open-swift-interbank-messaging/sokinMessageExecutedIn
+    (:from :open-swift-interbank-messaging/KokyakuSokinMessage)
+    (:to :open-swift-interbank-messaging/KariKawariFlow)
+    (:foreign-key :open-swift-interbank-messaging/entityId))
+
+  (relation :open-swift-interbank-messaging/registrationRequestProposes
+    (:from :open-swift-interbank-messaging/KikanTourokuRequest)
+    (:to :open-swift-interbank-messaging/KinyuuKikan)
+    (:foreign-key :open-swift-interbank-messaging/entityId))
+
+  (action :open-swift-interbank-messaging/register-kinyuu-kikan
+    (:target :open-swift-interbank-messaging/KinyuuKikan)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates a new financial institution record in the BIC directory from an approved registration request."))
+
+  (action :open-swift-interbank-messaging/submit-sokin-message
+    (:target :open-swift-interbank-messaging/KokyakuSokinMessage)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates a new customer remittance message and initiates the screening workflow."))
+
+  (action :open-swift-interbank-messaging/evaluate-shinsu-kettei
+    (:target :open-swift-interbank-messaging/ShinsuKettei)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Runs the DMN screening decision table against a remittance message and records the outcome."))
+
+  (action :open-swift-interbank-messaging/issue-kakunin-touhatsu
+    (:target :open-swift-interbank-messaging/KakuninTouhatsu)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Generates an ACK or NACK acknowledgement for a processed remittance message."))
+
+  (action :open-swift-interbank-messaging/advance-kari-kawari-flow
+    (:target :open-swift-interbank-messaging/KariKawariFlow)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Transitions the BPMN workflow instance to the next state in the credit transfer process."))
+
+  (action :open-swift-interbank-messaging/approve-touroku-request
+    (:target :open-swift-interbank-messaging/KikanTourokuRequest)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Approves or rejects a pending institution registration request."))
+
+)
