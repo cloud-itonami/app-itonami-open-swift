@@ -1,10 +1,8 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { KinyuuKikan } from './KinyuuKikan.js';
-import type { KakuninTouhatsu } from './KakuninTouhatsu.js';
-import type { ShinsuKettei } from './ShinsuKettei.js';
 import type { KariKawariFlow } from './KariKawariFlow.js';
+import type { ShinsuKettei } from './ShinsuKettei.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -20,7 +18,7 @@ import type {
 
 export namespace KokyakuSokinMessage {
   export type PropertyKeys =
-    | 'amount'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'currencyCode'
     | 'egressPermitted'
@@ -28,26 +26,27 @@ export namespace KokyakuSokinMessage {
     | 'executionMode'
     | 'governanceStatus'
     | 'messageId'
-    | 'receiverBic'
-    | 'remittanceTimestamp'
-    | 'senderBic'
+    | 'ontologyVerificationState'
+    | 'receiverBicCode'
+    | 'repositoryAnchorId'
+    | 'senderBicCode'
+    | 'submissionTimestamp'
+    | 'transferAmount'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly acknowledgement: KakuninTouhatsu.ObjectSet;
-    readonly originatingInstitution: KinyuuKikan.ObjectSet;
-    readonly screeningDecision: ShinsuKettei.ObjectSet;
-    readonly workflowInstance: KariKawariFlow.ObjectSet;
+    readonly creditTransferFlows: KariKawariFlow.ObjectSet;
+    readonly screeningDecisions: ShinsuKettei.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'Amount'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly amount: $PropType['double'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -93,21 +92,39 @@ export namespace KokyakuSokinMessage {
     /**
      *   property status: active
      *
-     *   display name: 'ReceiverBic'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly receiverBic: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RemittanceTimestamp'
+     *   display name: 'ReceiverBicCode'
      */
-    readonly remittanceTimestamp: $PropType['timestamp'] | undefined;
+    readonly receiverBicCode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SenderBic'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly senderBic: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SenderBicCode'
+     */
+    readonly senderBicCode: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SubmissionTimestamp'
+     */
+    readonly submissionTimestamp: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TransferAmount'
+     */
+    readonly transferAmount: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -150,7 +167,7 @@ export interface KokyakuSokinMessage extends $ObjectTypeDefinition {
     strictProps: KokyakuSokinMessage.StrictProps;
     requiredProps: 'entityId';
     apiName: 'KokyakuSokinMessage';
-    description: 'An ISO 20022 pacs.008-equivalent customer credit transfer message sent between financial institutions.';
+    description: 'A customer-initiated remittance message (pacs.008 equivalent) to be transferred between financial institutions.';
     displayName: 'Customer Remittance Message';
     icon: {
       type: 'blueprint';
@@ -159,16 +176,14 @@ export interface KokyakuSokinMessage extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      acknowledgement: $ObjectMetadata.Link<KakuninTouhatsu, true>;
-      originatingInstitution: $ObjectMetadata.Link<KinyuuKikan, true>;
-      screeningDecision: $ObjectMetadata.Link<ShinsuKettei, true>;
-      workflowInstance: $ObjectMetadata.Link<KariKawariFlow, true>;
+      creditTransferFlows: $ObjectMetadata.Link<KariKawariFlow, true>;
+      screeningDecisions: $ObjectMetadata.Link<ShinsuKettei, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -177,9 +192,9 @@ export interface KokyakuSokinMessage extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'Amount'
+       *   display name: 'CanonicalTargetId'
        */
-      amount: $PropertyDef<'double', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -225,21 +240,39 @@ export interface KokyakuSokinMessage extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ReceiverBic'
+       *   display name: 'OntologyVerificationState'
        */
-      receiverBic: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RemittanceTimestamp'
+       *   display name: 'ReceiverBicCode'
        */
-      remittanceTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      receiverBicCode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SenderBic'
+       *   display name: 'RepositoryAnchorId'
        */
-      senderBic: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SenderBicCode'
+       */
+      senderBicCode: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SubmissionTimestamp'
+       */
+      submissionTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TransferAmount'
+       */
+      transferAmount: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *

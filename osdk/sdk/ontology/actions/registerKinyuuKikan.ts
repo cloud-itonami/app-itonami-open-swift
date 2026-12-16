@@ -17,6 +17,12 @@ export namespace registerKinyuuKikan {
       nullable: false;
       type: 'string';
     };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     countryCode: {
       displayName: 'CountryCode';
       multiplicity: false;
@@ -65,11 +71,23 @@ export namespace registerKinyuuKikan {
       nullable: true;
       type: 'boolean';
     };
-    registrationTimestamp: {
-      displayName: 'RegistrationTimestamp';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    registrationDate: {
+      displayName: 'RegistrationDate';
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,10 +104,12 @@ export namespace registerKinyuuKikan {
   };
 
   /**
-   * Creates a new financial institution record in the BIC directory from an approved registration request.
+   * Registers a new financial institution into the interbank messaging network with BIC validation and egress posture assignment.
    */
   export interface Params {
     readonly bicCode: ActionParam.PrimitiveType<'string'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly countryCode: ActionParam.PrimitiveType<'string'>;
 
@@ -107,7 +127,11 @@ export namespace registerKinyuuKikan {
 
     readonly isActive?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly registrationTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly registrationDate?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +141,7 @@ export namespace registerKinyuuKikan {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Creates a new financial institution record in the BIC directory from an approved registration request.
+     * Registers a new financial institution into the interbank messaging network with BIC validation and egress posture assignment.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: registerKinyuuKikan.Params,
@@ -132,13 +156,14 @@ export namespace registerKinyuuKikan {
 }
 
 /**
- * Creates a new financial institution record in the BIC directory from an approved registration request.
+ * Registers a new financial institution into the interbank messaging network with BIC validation and egress posture assignment.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
  * @param {ActionParam.PrimitiveType<"string">} bicCode
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"string">} countryCode
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
@@ -147,14 +172,16 @@ export namespace registerKinyuuKikan {
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"string">} institutionName
  * @param {ActionParam.PrimitiveType<"boolean">} [isActive]
- * @param {ActionParam.PrimitiveType<"timestamp">} [registrationTimestamp]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [registrationDate]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface registerKinyuuKikan extends ActionDefinition<registerKinyuuKikan.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'registerKinyuuKikan';
-    description: 'Creates a new financial institution record in the BIC directory from an approved registration request.';
+    description: 'Registers a new financial institution into the interbank messaging network with BIC validation and egress posture assignment.';
     displayName: 'Register Financial Institution';
     modifiedEntities: {
       KinyuuKikan: {

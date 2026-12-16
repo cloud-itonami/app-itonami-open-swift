@@ -1,7 +1,8 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { KokyakuSokinMessage } from './KokyakuSokinMessage.js';
+import type { KariKawariFlow } from './KariKawariFlow.js';
+import type { KinyuuKikan } from './KinyuuKikan.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,29 +18,41 @@ import type {
 
 export namespace KakuninTouhatsu {
   export type PropertyKeys =
-    | 'ackType'
+    | 'authenticationDigest'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'processingDurationMs'
-    | 'reasonCode'
-    | 'responseTimestamp'
+    | 'instructionAmount'
+    | 'instructionReference'
+    | 'isSettled'
+    | 'issuanceTimestamp'
+    | 'issuingBicCode'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly acknowledgedMessages: $SingleLinkAccessor<KokyakuSokinMessage>;
+    readonly issuedInstructions: KinyuuKikan.ObjectSet;
+    readonly settledFlow: $SingleLinkAccessor<KariKawariFlow>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AckType'
+     *   display name: 'AuthenticationDigest'
      */
-    readonly ackType: $PropType['string'] | undefined;
+    readonly authenticationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -73,21 +86,45 @@ export namespace KakuninTouhatsu {
     /**
      *   property status: active
      *
-     *   display name: 'ProcessingDurationMs'
+     *   display name: 'InstructionAmount'
      */
-    readonly processingDurationMs: $PropType['integer'] | undefined;
+    readonly instructionAmount: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ReasonCode'
+     *   display name: 'InstructionReference'
      */
-    readonly reasonCode: $PropType['string'] | undefined;
+    readonly instructionReference: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ResponseTimestamp'
+     *   display name: 'IsSettled'
      */
-    readonly responseTimestamp: $PropType['timestamp'] | undefined;
+    readonly isSettled: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'IssuanceTimestamp'
+     */
+    readonly issuanceTimestamp: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'IssuingBicCode'
+     */
+    readonly issuingBicCode: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -130,8 +167,8 @@ export interface KakuninTouhatsu extends $ObjectTypeDefinition {
     strictProps: KakuninTouhatsu.StrictProps;
     requiredProps: 'entityId';
     apiName: 'KakuninTouhatsu';
-    description: 'An ACK or NACK response to a customer remittance message, indicating acceptance or rejection.';
-    displayName: 'Acknowledgement (ACK/NACK)';
+    description: 'An authenticated and issued payment instruction ready for settlement in the interbank network.';
+    displayName: 'Authenticated Payment Instruction';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -139,13 +176,14 @@ export interface KakuninTouhatsu extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      acknowledgedMessages: $ObjectMetadata.Link<KokyakuSokinMessage, false>;
+      issuedInstructions: $ObjectMetadata.Link<KinyuuKikan, true>;
+      settledFlow: $ObjectMetadata.Link<KariKawariFlow, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -154,9 +192,15 @@ export interface KakuninTouhatsu extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'AckType'
+       *   display name: 'AuthenticationDigest'
        */
-      ackType: $PropertyDef<'string', 'nullable', 'single'>;
+      authenticationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -190,21 +234,45 @@ export interface KakuninTouhatsu extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ProcessingDurationMs'
+       *   display name: 'InstructionAmount'
        */
-      processingDurationMs: $PropertyDef<'integer', 'nullable', 'single'>;
+      instructionAmount: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ReasonCode'
+       *   display name: 'InstructionReference'
        */
-      reasonCode: $PropertyDef<'string', 'nullable', 'single'>;
+      instructionReference: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ResponseTimestamp'
+       *   display name: 'IsSettled'
        */
-      responseTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      isSettled: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'IssuanceTimestamp'
+       */
+      issuanceTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'IssuingBicCode'
+       */
+      issuingBicCode: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

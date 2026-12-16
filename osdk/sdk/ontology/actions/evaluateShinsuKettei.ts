@@ -11,23 +11,29 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace evaluateShinsuKettei {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
     };
-    decisionResult: {
-      displayName: 'DecisionResult';
+    decisionOutcome: {
+      displayName: 'DecisionOutcome';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    dmnVersion: {
-      displayName: 'DmnVersion';
+    decisionTimestamp: {
+      displayName: 'DecisionTimestamp';
       multiplicity: false;
       nullable: true;
-      type: 'string';
+      type: 'timestamp';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -59,17 +65,29 @@ export namespace evaluateShinsuKettei {
       nullable: true;
       type: 'boolean';
     };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     riskScore: {
       displayName: 'RiskScore';
       multiplicity: false;
       nullable: false;
       type: 'double';
     };
-    screeningTimestamp: {
-      displayName: 'ScreeningTimestamp';
+    screenedMessageId: {
+      displayName: 'ScreenedMessageId';
       multiplicity: false;
       nullable: false;
-      type: 'timestamp';
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,14 +104,16 @@ export namespace evaluateShinsuKettei {
   };
 
   /**
-   * Runs the DMN screening decision table against a remittance message and records the outcome.
+   * Executes the DMN screening model against a remittance message and produces a screening decision record.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly decisionResult: ActionParam.PrimitiveType<'string'>;
+    readonly decisionOutcome: ActionParam.PrimitiveType<'string'>;
 
-    readonly dmnVersion?: ActionParam.PrimitiveType<'string'> | null;
+    readonly decisionTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -105,9 +125,13 @@ export namespace evaluateShinsuKettei {
 
     readonly isEscalated?: ActionParam.PrimitiveType<'boolean'> | null;
 
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly riskScore: ActionParam.PrimitiveType<'double'>;
 
-    readonly screeningTimestamp: ActionParam.PrimitiveType<'timestamp'>;
+    readonly screenedMessageId: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +141,7 @@ export namespace evaluateShinsuKettei {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Runs the DMN screening decision table against a remittance message and records the outcome.
+     * Executes the DMN screening model against a remittance message and produces a screening decision record.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: evaluateShinsuKettei.Params,
@@ -132,29 +156,32 @@ export namespace evaluateShinsuKettei {
 }
 
 /**
- * Runs the DMN screening decision table against a remittance message and records the outcome.
+ * Executes the DMN screening model against a remittance message and produces a screening decision record.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"string">} decisionResult
- * @param {ActionParam.PrimitiveType<"string">} [dmnVersion]
+ * @param {ActionParam.PrimitiveType<"string">} decisionOutcome
+ * @param {ActionParam.PrimitiveType<"timestamp">} [decisionTimestamp]
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"boolean">} [isEscalated]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"double">} riskScore
- * @param {ActionParam.PrimitiveType<"timestamp">} screeningTimestamp
+ * @param {ActionParam.PrimitiveType<"string">} screenedMessageId
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface evaluateShinsuKettei extends ActionDefinition<evaluateShinsuKettei.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'evaluateShinsuKettei';
-    description: 'Runs the DMN screening decision table against a remittance message and records the outcome.';
+    description: 'Executes the DMN screening model against a remittance message and produces a screening decision record.';
     displayName: 'Evaluate Screening Decision';
     modifiedEntities: {
       ShinsuKettei: {
