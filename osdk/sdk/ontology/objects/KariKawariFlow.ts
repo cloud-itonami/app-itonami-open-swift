@@ -2,6 +2,7 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { KokyakuSokinMessage } from './KokyakuSokinMessage.js';
+import type { KakuninTouhatsu } from './KakuninTouhatsu.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,42 +18,47 @@ import type {
 
 export namespace KariKawariFlow {
   export type PropertyKeys =
-    | 'bpmnProcessId'
-    | 'completedTimestamp'
+    | 'canonicalTargetId'
     | 'createdAt'
+    | 'destinationBicCode'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
+    | 'flowAmount'
+    | 'flowReference'
+    | 'flowStatus'
     | 'governanceStatus'
-    | 'retryCount'
-    | 'startedTimestamp'
+    | 'initiationTimestamp'
+    | 'ontologyVerificationState'
+    | 'originatingBicCode'
+    | 'repositoryAnchorId'
     | 'updatedAt'
-    | 'validationDigest'
-    | 'workflowState';
+    | 'validationDigest';
 
   export interface Links {
-    readonly executedMessages: $SingleLinkAccessor<KokyakuSokinMessage>;
+    readonly originatingMessage: $SingleLinkAccessor<KokyakuSokinMessage>;
+    readonly paymentInstructions: KakuninTouhatsu.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'BpmnProcessId'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly bpmnProcessId: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'CompletedTimestamp'
-     */
-    readonly completedTimestamp: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'DestinationBicCode'
+     */
+    readonly destinationBicCode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -74,21 +80,51 @@ export namespace KariKawariFlow {
     /**
      *   property status: active
      *
+     *   display name: 'FlowAmount'
+     */
+    readonly flowAmount: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'FlowReference'
+     */
+    readonly flowReference: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'FlowStatus'
+     */
+    readonly flowStatus: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RetryCount'
+     *   display name: 'InitiationTimestamp'
      */
-    readonly retryCount: $PropType['integer'] | undefined;
+    readonly initiationTimestamp: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'StartedTimestamp'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly startedTimestamp: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OriginatingBicCode'
+     */
+    readonly originatingBicCode: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -101,12 +137,6 @@ export namespace KariKawariFlow {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'WorkflowState'
-     */
-    readonly workflowState: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -137,8 +167,8 @@ export interface KariKawariFlow extends $ObjectTypeDefinition {
     strictProps: KariKawariFlow.StrictProps;
     requiredProps: 'entityId';
     apiName: 'KariKawariFlow';
-    description: 'A BPMN-modeled credit transfer workflow instance tracking the end-to-end lifecycle of a payment.';
-    displayName: 'Credit Transfer Workflow';
+    description: 'A credit transfer flow tracking the lifecycle of a funds movement between institutions, modeled after BPMN credit-transfer process.';
+    displayName: 'Credit Transfer Flow';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -146,13 +176,14 @@ export interface KariKawariFlow extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      executedMessages: $ObjectMetadata.Link<KokyakuSokinMessage, false>;
+      originatingMessage: $ObjectMetadata.Link<KokyakuSokinMessage, false>;
+      paymentInstructions: $ObjectMetadata.Link<KakuninTouhatsu, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -161,21 +192,21 @@ export interface KariKawariFlow extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'BpmnProcessId'
+       *   display name: 'CanonicalTargetId'
        */
-      bpmnProcessId: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'CompletedTimestamp'
-       */
-      completedTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'DestinationBicCode'
+       */
+      destinationBicCode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -197,21 +228,51 @@ export interface KariKawariFlow extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'FlowAmount'
+       */
+      flowAmount: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'FlowReference'
+       */
+      flowReference: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'FlowStatus'
+       */
+      flowStatus: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RetryCount'
+       *   display name: 'InitiationTimestamp'
        */
-      retryCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      initiationTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'StartedTimestamp'
+       *   display name: 'OntologyVerificationState'
        */
-      startedTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OriginatingBicCode'
+       */
+      originatingBicCode: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -224,12 +285,6 @@ export interface KariKawariFlow extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'WorkflowState'
-       */
-      workflowState: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.KariKawariFlow';
     status: 'ACTIVE';

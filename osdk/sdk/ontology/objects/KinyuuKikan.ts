@@ -1,8 +1,10 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { KokyakuSokinMessage } from './KokyakuSokinMessage.js';
 import type { KikanTourokuRequest } from './KikanTourokuRequest.js';
+import type { KakuninTouhatsu } from './KakuninTouhatsu.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -19,6 +21,7 @@ import type {
 export namespace KinyuuKikan {
   export type PropertyKeys =
     | 'bicCode'
+    | 'canonicalTargetId'
     | 'countryCode'
     | 'createdAt'
     | 'egressPermitted'
@@ -27,13 +30,17 @@ export namespace KinyuuKikan {
     | 'governanceStatus'
     | 'institutionName'
     | 'isActive'
-    | 'registrationTimestamp'
+    | 'ontologyVerificationState'
+    | 'registrationDate'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly registrationRequests: $SingleLinkAccessor<KikanTourokuRequest>;
-    readonly sentMessages: $SingleLinkAccessor<KokyakuSokinMessage>;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly issuingInstitution: $SingleLinkAccessor<KakuninTouhatsu>;
+    readonly registrationRequests: KikanTourokuRequest.ObjectSet;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
   }
 
   export interface Props {
@@ -43,6 +50,12 @@ export namespace KinyuuKikan {
      *   display name: 'BicCode'
      */
     readonly bicCode: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -94,9 +107,21 @@ export namespace KinyuuKikan {
     /**
      *   property status: active
      *
-     *   display name: 'RegistrationTimestamp'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly registrationTimestamp: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RegistrationDate'
+     */
+    readonly registrationDate: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -139,7 +164,7 @@ export interface KinyuuKikan extends $ObjectTypeDefinition {
     strictProps: KinyuuKikan.StrictProps;
     requiredProps: 'entityId';
     apiName: 'KinyuuKikan';
-    description: 'A participating financial institution in the interbank messaging network, identified by BIC code.';
+    description: 'A participating financial institution (bank) in the interbank messaging network, identified by BIC code.';
     displayName: 'Financial Institution';
     icon: {
       type: 'blueprint';
@@ -148,14 +173,16 @@ export interface KinyuuKikan extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      registrationRequests: $ObjectMetadata.Link<KikanTourokuRequest, false>;
-      sentMessages: $ObjectMetadata.Link<KokyakuSokinMessage, false>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      issuingInstitution: $ObjectMetadata.Link<KakuninTouhatsu, false>;
+      registrationRequests: $ObjectMetadata.Link<KikanTourokuRequest, true>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -167,6 +194,12 @@ export interface KinyuuKikan extends $ObjectTypeDefinition {
        *   display name: 'BicCode'
        */
       bicCode: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -218,9 +251,21 @@ export interface KinyuuKikan extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'RegistrationTimestamp'
+       *   display name: 'OntologyVerificationState'
        */
-      registrationTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RegistrationDate'
+       */
+      registrationDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

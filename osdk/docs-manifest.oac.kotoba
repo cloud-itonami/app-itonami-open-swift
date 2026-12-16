@@ -1,0 +1,30 @@
+; Markdown Documentation OaC Manifest for cloud-itonami/app-itonami-open-swift
+; Metadata + SHA-256 index only (full-text-held: false, ADR-0093 safe).
+
+(ontology cloud.itonami.openswiftinterbankmessaging.docs
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:authority "cloud-itonami/app-itonami-open-swift")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba"])
+  (:md-count 3)
+  (:full-text-held false)
+
+  (instance :gov/DocumentationArtifact :md/doc-1
+    (:md/path "AGENTS.md")
+    (:md/role :doc)
+    (:md/bytes 3315)
+    (:md/sha256 "ebe5cdc4eb3f7623757154e0aec7f5d06c5554fe88c04751db6f8e9b976e6595"))
+
+  (instance :gov/DocumentationArtifact :md/doc-2
+    (:md/path "README.md")
+    (:md/role :readme)
+    (:md/bytes 9646)
+    (:md/sha256 "87ac290784d8dc725d06b5068953134eff73ca0890cf73180ec5120c488176b1"))
+
+  (instance :gov/DocumentationArtifact :md/doc-3
+    (:md/path "docs/operator-quickstart.md")
+    (:md/role :doc)
+    (:md/bytes 9432)
+    (:md/sha256 "b85b02c3b554672bde5a7f71efcbfa3d5e15f0e76ff533ca853882f36bd7d8b6"))
+
+)

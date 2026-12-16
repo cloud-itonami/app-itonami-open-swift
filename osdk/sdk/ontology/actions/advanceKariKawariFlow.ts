@@ -11,23 +11,23 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace advanceKariKawariFlow {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    bpmnProcessId: {
-      displayName: 'BpmnProcessId';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
       type: 'string';
-    };
-    completedTimestamp: {
-      displayName: 'CompletedTimestamp';
-      multiplicity: false;
-      nullable: false;
-      type: 'timestamp';
     };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
+    };
+    destinationBicCode: {
+      displayName: 'DestinationBicCode';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -47,23 +47,53 @@ export namespace advanceKariKawariFlow {
       nullable: false;
       type: 'string';
     };
+    flowAmount: {
+      displayName: 'FlowAmount';
+      multiplicity: false;
+      nullable: true;
+      type: 'double';
+    };
+    flowReference: {
+      displayName: 'FlowReference';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    flowStatus: {
+      displayName: 'FlowStatus';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     governanceStatus: {
       displayName: 'GovernanceStatus';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    retryCount: {
-      displayName: 'RetryCount';
+    initiationTimestamp: {
+      displayName: 'InitiationTimestamp';
       multiplicity: false;
       nullable: true;
-      type: 'integer';
+      type: 'timestamp';
     };
-    startedTimestamp: {
-      displayName: 'StartedTimestamp';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    originatingBicCode: {
+      displayName: 'OriginatingBicCode';
       multiplicity: false;
       nullable: false;
-      type: 'timestamp';
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -77,23 +107,17 @@ export namespace advanceKariKawariFlow {
       nullable: false;
       type: 'string';
     };
-    workflowState: {
-      displayName: 'WorkflowState';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
   };
 
   /**
-   * Transitions the BPMN workflow instance to the next state in the credit transfer process.
+   * Advances the state of a credit transfer flow through its BPMN lifecycle (pending → in-transit → settled).
    */
   export interface Params {
-    readonly bpmnProcessId?: ActionParam.PrimitiveType<'string'> | null;
-
-    readonly completedTimestamp: ActionParam.PrimitiveType<'timestamp'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly destinationBicCode: ActionParam.PrimitiveType<'string'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -101,23 +125,31 @@ export namespace advanceKariKawariFlow {
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
+    readonly flowAmount?: ActionParam.PrimitiveType<'double'> | null;
+
+    readonly flowReference: ActionParam.PrimitiveType<'string'>;
+
+    readonly flowStatus?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly retryCount?: ActionParam.PrimitiveType<'integer'> | null;
+    readonly initiationTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly startedTimestamp: ActionParam.PrimitiveType<'timestamp'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly originatingBicCode: ActionParam.PrimitiveType<'string'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
-
-    readonly workflowState: ActionParam.PrimitiveType<'string'>;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Transitions the BPMN workflow instance to the next state in the credit transfer process.
+     * Advances the state of a credit transfer flow through its BPMN lifecycle (pending → in-transit → settled).
      */
     applyAction<OP extends ApplyActionOptions>(
       args: advanceKariKawariFlow.Params,
@@ -132,30 +164,34 @@ export namespace advanceKariKawariFlow {
 }
 
 /**
- * Transitions the BPMN workflow instance to the next state in the credit transfer process.
+ * Advances the state of a credit transfer flow through its BPMN lifecycle (pending → in-transit → settled).
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} [bpmnProcessId]
- * @param {ActionParam.PrimitiveType<"timestamp">} completedTimestamp
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
+ * @param {ActionParam.PrimitiveType<"string">} destinationBicCode
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
+ * @param {ActionParam.PrimitiveType<"double">} [flowAmount]
+ * @param {ActionParam.PrimitiveType<"string">} flowReference
+ * @param {ActionParam.PrimitiveType<"string">} [flowStatus]
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"integer">} [retryCount]
- * @param {ActionParam.PrimitiveType<"timestamp">} startedTimestamp
+ * @param {ActionParam.PrimitiveType<"timestamp">} [initiationTimestamp]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} originatingBicCode
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
- * @param {ActionParam.PrimitiveType<"string">} workflowState
  */
 export interface advanceKariKawariFlow extends ActionDefinition<advanceKariKawariFlow.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'advanceKariKawariFlow';
-    description: 'Transitions the BPMN workflow instance to the next state in the credit transfer process.';
-    displayName: 'Advance Credit Transfer Workflow';
+    description: 'Advances the state of a credit transfer flow through its BPMN lifecycle (pending → in-transit → settled).';
+    displayName: 'Advance Credit Transfer Flow';
     modifiedEntities: {
       KariKawariFlow: {
         created: true;

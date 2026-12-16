@@ -18,19 +18,23 @@ import type {
 export namespace KikanTourokuRequest {
   export type PropertyKeys =
     | 'approvalStatus'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'proposedBic'
-    | 'proposedName'
-    | 'submittedTimestamp'
+    | 'ontologyVerificationState'
+    | 'proposedBicCode'
+    | 'proposedCountryCode'
+    | 'proposedInstitutionName'
+    | 'repositoryAnchorId'
+    | 'submissionDate'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly proposedInstitution: KinyuuKikan.ObjectSet;
+    readonly registeredInstitution: $SingleLinkAccessor<KinyuuKikan>;
   }
 
   export interface Props {
@@ -40,6 +44,12 @@ export namespace KikanTourokuRequest {
      *   display name: 'ApprovalStatus'
      */
     readonly approvalStatus: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -73,21 +83,39 @@ export namespace KikanTourokuRequest {
     /**
      *   property status: active
      *
-     *   display name: 'ProposedBic'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly proposedBic: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ProposedName'
+     *   display name: 'ProposedBicCode'
      */
-    readonly proposedName: $PropType['string'] | undefined;
+    readonly proposedBicCode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SubmittedTimestamp'
+     *   display name: 'ProposedCountryCode'
      */
-    readonly submittedTimestamp: $PropType['timestamp'] | undefined;
+    readonly proposedCountryCode: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ProposedInstitutionName'
+     */
+    readonly proposedInstitutionName: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SubmissionDate'
+     */
+    readonly submissionDate: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -130,7 +158,7 @@ export interface KikanTourokuRequest extends $ObjectTypeDefinition {
     strictProps: KikanTourokuRequest.StrictProps;
     requiredProps: 'entityId';
     apiName: 'KikanTourokuRequest';
-    description: 'A form-based request to register a new financial institution into the BIC directory.';
+    description: 'A request to register a new financial institution into the interbank messaging network.';
     displayName: 'Institution Registration Request';
     icon: {
       type: 'blueprint';
@@ -139,13 +167,13 @@ export interface KikanTourokuRequest extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      proposedInstitution: $ObjectMetadata.Link<KinyuuKikan, true>;
+      registeredInstitution: $ObjectMetadata.Link<KinyuuKikan, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -157,6 +185,12 @@ export interface KikanTourokuRequest extends $ObjectTypeDefinition {
        *   display name: 'ApprovalStatus'
        */
       approvalStatus: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -190,21 +224,39 @@ export interface KikanTourokuRequest extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ProposedBic'
+       *   display name: 'OntologyVerificationState'
        */
-      proposedBic: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ProposedName'
+       *   display name: 'ProposedBicCode'
        */
-      proposedName: $PropertyDef<'string', 'nullable', 'single'>;
+      proposedBicCode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SubmittedTimestamp'
+       *   display name: 'ProposedCountryCode'
        */
-      submittedTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      proposedCountryCode: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ProposedInstitutionName'
+       */
+      proposedInstitutionName: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SubmissionDate'
+       */
+      submissionDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *

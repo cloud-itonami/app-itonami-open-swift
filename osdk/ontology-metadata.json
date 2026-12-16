@@ -2,8 +2,8 @@
   "actionTypes": {
     "advance-kari-kawari-flow": {
       "apiName": "advance-kari-kawari-flow",
-      "description": "Transitions the BPMN workflow instance to the next state in the credit transfer process.",
-      "displayName": "Advance Credit Transfer Workflow",
+      "description": "Advances the state of a credit transfer flow through its BPMN lifecycle (pending → in-transit → settled).",
+      "displayName": "Advance Credit Transfer Flow",
       "operations": [
         {
           "objectTypeApiName": "KariKawariFlow",
@@ -11,22 +11,13 @@
         }
       ],
       "parameters": {
-        "bpmnProcessId": {
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "BpmnProcessId",
+          "displayName": "CanonicalTargetId",
           "required": false,
-          "typeClasses": []
-        },
-        "completedTimestamp": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "CompletedTimestamp",
-          "required": true,
           "typeClasses": []
         },
         "createdAt": {
@@ -35,6 +26,15 @@
           },
           "description": "",
           "displayName": "CreatedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "destinationBicCode": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "DestinationBicCode",
           "required": true,
           "typeClasses": []
         },
@@ -83,6 +83,33 @@
             }
           }
         },
+        "flowAmount": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "FlowAmount",
+          "required": false,
+          "typeClasses": []
+        },
+        "flowReference": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "FlowReference",
+          "required": true,
+          "typeClasses": []
+        },
+        "flowStatus": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "FlowStatus",
+          "required": false,
+          "typeClasses": []
+        },
         "governanceStatus": {
           "dataType": {
             "type": "string"
@@ -118,22 +145,40 @@
             }
           }
         },
-        "retryCount": {
-          "dataType": {
-            "type": "integer"
-          },
-          "description": "",
-          "displayName": "RetryCount",
-          "required": false,
-          "typeClasses": []
-        },
-        "startedTimestamp": {
+        "initiationTimestamp": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "StartedTimestamp",
+          "displayName": "InitiationTimestamp",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "originatingBicCode": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OriginatingBicCode",
           "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -153,15 +198,6 @@
           "displayName": "ValidationDigest",
           "required": true,
           "typeClasses": []
-        },
-        "workflowState": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "WorkflowState",
-          "required": true,
-          "typeClasses": []
         }
       },
       "rid": "ri.action.advance-kari-kawari-flow",
@@ -169,8 +205,8 @@
     },
     "approve-touroku-request": {
       "apiName": "approve-touroku-request",
-      "description": "Approves or rejects a pending institution registration request.",
-      "displayName": "Approve Registration Request",
+      "description": "Approves a pending institution registration request, creating the corresponding KinyuuKikan record.",
+      "displayName": "Approve Institution Registration Request",
       "operations": [
         {
           "objectTypeApiName": "KikanTourokuRequest",
@@ -184,6 +220,15 @@
           },
           "description": "",
           "displayName": "ApprovalStatus",
+          "required": false,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
           "required": false,
           "typeClasses": []
         },
@@ -276,31 +321,58 @@
             }
           }
         },
-        "proposedBic": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ProposedBic",
-          "required": true,
+          "displayName": "OntologyVerificationState",
+          "required": false,
           "typeClasses": []
         },
-        "proposedName": {
+        "proposedBicCode": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ProposedName",
+          "displayName": "ProposedBicCode",
           "required": true,
           "typeClasses": []
         },
-        "submittedTimestamp": {
+        "proposedCountryCode": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ProposedCountryCode",
+          "required": true,
+          "typeClasses": []
+        },
+        "proposedInstitutionName": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ProposedInstitutionName",
+          "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "submissionDate": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "SubmittedTimestamp",
-          "required": true,
+          "displayName": "SubmissionDate",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -327,7 +399,7 @@
     },
     "evaluate-shinsu-kettei": {
       "apiName": "evaluate-shinsu-kettei",
-      "description": "Runs the DMN screening decision table against a remittance message and records the outcome.",
+      "description": "Executes the DMN screening model against a remittance message and produces a screening decision record.",
       "displayName": "Evaluate Screening Decision",
       "operations": [
         {
@@ -336,6 +408,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -345,21 +426,21 @@
           "required": true,
           "typeClasses": []
         },
-        "decisionResult": {
+        "decisionOutcome": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "DecisionResult",
+          "displayName": "DecisionOutcome",
           "required": true,
           "typeClasses": []
         },
-        "dmnVersion": {
+        "decisionTimestamp": {
           "dataType": {
-            "type": "string"
+            "type": "timestamp"
           },
           "description": "",
-          "displayName": "DmnVersion",
+          "displayName": "DecisionTimestamp",
           "required": false,
           "typeClasses": []
         },
@@ -452,6 +533,24 @@
           "required": false,
           "typeClasses": []
         },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
         "riskScore": {
           "dataType": {
             "type": "double"
@@ -461,12 +560,12 @@
           "required": true,
           "typeClasses": []
         },
-        "screeningTimestamp": {
+        "screenedMessageId": {
           "dataType": {
-            "type": "timestamp"
+            "type": "string"
           },
           "description": "",
-          "displayName": "ScreeningTimestamp",
+          "displayName": "ScreenedMessageId",
           "required": true,
           "typeClasses": []
         },
@@ -494,8 +593,8 @@
     },
     "issue-kakunin-touhatsu": {
       "apiName": "issue-kakunin-touhatsu",
-      "description": "Generates an ACK or NACK acknowledgement for a processed remittance message.",
-      "displayName": "Issue Acknowledgement",
+      "description": "Issues an authenticated payment instruction for a settled credit transfer flow, binding the instruction to the issuing institution.",
+      "displayName": "Issue Authenticated Payment Instruction",
       "operations": [
         {
           "objectTypeApiName": "KakuninTouhatsu",
@@ -503,13 +602,22 @@
         }
       ],
       "parameters": {
-        "ackType": {
+        "authenticationDigest": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "AckType",
-          "required": true,
+          "displayName": "AuthenticationDigest",
+          "required": false,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -601,31 +709,67 @@
             }
           }
         },
-        "processingDurationMs": {
+        "instructionAmount": {
           "dataType": {
-            "type": "integer"
+            "type": "double"
           },
           "description": "",
-          "displayName": "ProcessingDurationMs",
-          "required": false,
+          "displayName": "InstructionAmount",
+          "required": true,
           "typeClasses": []
         },
-        "reasonCode": {
+        "instructionReference": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ReasonCode",
+          "displayName": "InstructionReference",
           "required": true,
           "typeClasses": []
         },
-        "responseTimestamp": {
+        "isSettled": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "IsSettled",
+          "required": false,
+          "typeClasses": []
+        },
+        "issuanceTimestamp": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "ResponseTimestamp",
+          "displayName": "IssuanceTimestamp",
+          "required": false,
+          "typeClasses": []
+        },
+        "issuingBicCode": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "IssuingBicCode",
           "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -652,7 +796,7 @@
     },
     "register-kinyuu-kikan": {
       "apiName": "register-kinyuu-kikan",
-      "description": "Creates a new financial institution record in the BIC directory from an approved registration request.",
+      "description": "Registers a new financial institution into the interbank messaging network with BIC validation and egress posture assignment.",
       "displayName": "Register Financial Institution",
       "operations": [
         {
@@ -668,6 +812,15 @@
           "description": "",
           "displayName": "BicCode",
           "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "countryCode": {
@@ -786,12 +939,30 @@
           "required": false,
           "typeClasses": []
         },
-        "registrationTimestamp": {
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "registrationDate": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "RegistrationTimestamp",
+          "displayName": "RegistrationDate",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -819,7 +990,7 @@
     },
     "submit-sokin-message": {
       "apiName": "submit-sokin-message",
-      "description": "Creates a new customer remittance message and initiates the screening workflow.",
+      "description": "Submits a customer-initiated remittance message (pacs.008 equivalent) into the interbank messaging pipeline.",
       "displayName": "Submit Remittance Message",
       "operations": [
         {
@@ -828,12 +999,12 @@
         }
       ],
       "parameters": {
-        "amount": {
+        "canonicalTargetId": {
           "dataType": {
-            "type": "double"
+            "type": "string"
           },
           "description": "",
-          "displayName": "Amount",
+          "displayName": "CanonicalTargetId",
           "required": false,
           "typeClasses": []
         },
@@ -944,31 +1115,58 @@
           "required": true,
           "typeClasses": []
         },
-        "receiverBic": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ReceiverBic",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "receiverBicCode": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ReceiverBicCode",
           "required": true,
           "typeClasses": []
         },
-        "remittanceTimestamp": {
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "senderBicCode": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "SenderBicCode",
+          "required": true,
+          "typeClasses": []
+        },
+        "submissionTimestamp": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "RemittanceTimestamp",
+          "displayName": "SubmissionTimestamp",
           "required": false,
           "typeClasses": []
         },
-        "senderBic": {
+        "transferAmount": {
           "dataType": {
-            "type": "string"
+            "type": "double"
           },
           "description": "",
-          "displayName": "SenderBic",
-          "required": true,
+          "displayName": "TransferAmount",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -996,117 +1194,109 @@
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for cloud-itonami/app-itonami-open-swift under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "KakuninTouhatsu": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1115,12 +1305,20 @@
       },
       "linkTypes": [
         {
-          "apiName": "acknowledgedMessages",
+          "apiName": "settledFlow",
           "cardinality": "ONE",
-          "displayName": "acknowledgedMessages",
+          "displayName": "settledFlow",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.KokyakuSokinMessage.sokin-message-acknowledged-by.KakuninTouhatsu",
-          "objectTypeApiName": "KokyakuSokinMessage",
+          "linkTypeRid": "ri.KariKawariFlow.flow-settlement-instruction.KakuninTouhatsu",
+          "objectTypeApiName": "KariKawariFlow",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "issuedInstructions",
+          "cardinality": "MANY",
+          "displayName": "issuedInstructions",
+          "linkTypeRid": "ri.KakuninTouhatsu.issuing-institution.KinyuuKikan",
+          "objectTypeApiName": "KinyuuKikan",
           "status": "ACTIVE"
         }
       ],
@@ -1128,8 +1326,8 @@
         "aliases": [],
         "apiName": "KakuninTouhatsu",
         "datasources": [],
-        "description": "An ACK or NACK response to a customer remittance message, indicating acceptance or rejection.",
-        "displayName": "Acknowledgement (ACK/NACK)",
+        "description": "An authenticated and issued payment instruction ready for settlement in the interbank network.",
+        "displayName": "Authenticated Payment Instruction",
         "icon": {
           "color": "#2D72D2",
           "name": "cube",
@@ -1138,12 +1336,24 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "ackType": {
+          "authenticationDigest": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "AckType",
-            "rid": "ri.KakuninTouhatsu.ackType",
+            "displayName": "AuthenticationDigest",
+            "rid": "ri.KakuninTouhatsu.authenticationDigest",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.KakuninTouhatsu.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1210,36 +1420,84 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "processingDurationMs": {
+          "instructionAmount": {
             "dataType": {
-              "type": "integer"
+              "type": "double"
             },
-            "displayName": "ProcessingDurationMs",
-            "rid": "ri.KakuninTouhatsu.processingDurationMs",
+            "displayName": "InstructionAmount",
+            "rid": "ri.KakuninTouhatsu.instructionAmount",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "reasonCode": {
+          "instructionReference": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ReasonCode",
-            "rid": "ri.KakuninTouhatsu.reasonCode",
+            "displayName": "InstructionReference",
+            "rid": "ri.KakuninTouhatsu.instructionReference",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "responseTimestamp": {
+          "isSettled": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "IsSettled",
+            "rid": "ri.KakuninTouhatsu.isSettled",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "issuanceTimestamp": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "ResponseTimestamp",
-            "rid": "ri.KakuninTouhatsu.responseTimestamp",
+            "displayName": "IssuanceTimestamp",
+            "rid": "ri.KakuninTouhatsu.issuanceTimestamp",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "issuingBicCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "IssuingBicCode",
+            "rid": "ri.KakuninTouhatsu.issuingBicCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.KakuninTouhatsu.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.KakuninTouhatsu.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1280,7 +1538,7 @@
     "KariKawariFlow": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1289,12 +1547,20 @@
       },
       "linkTypes": [
         {
-          "apiName": "executedMessages",
+          "apiName": "originatingMessage",
           "cardinality": "ONE",
-          "displayName": "executedMessages",
+          "displayName": "originatingMessage",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.KokyakuSokinMessage.sokin-message-executed-in.KariKawariFlow",
+          "linkTypeRid": "ri.KokyakuSokinMessage.remittance-message-flow.KariKawariFlow",
           "objectTypeApiName": "KokyakuSokinMessage",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "paymentInstructions",
+          "cardinality": "MANY",
+          "displayName": "paymentInstructions",
+          "linkTypeRid": "ri.KariKawariFlow.flow-settlement-instruction.KakuninTouhatsu",
+          "objectTypeApiName": "KakuninTouhatsu",
           "status": "ACTIVE"
         }
       ],
@@ -1302,8 +1568,8 @@
         "aliases": [],
         "apiName": "KariKawariFlow",
         "datasources": [],
-        "description": "A BPMN-modeled credit transfer workflow instance tracking the end-to-end lifecycle of a payment.",
-        "displayName": "Credit Transfer Workflow",
+        "description": "A credit transfer flow tracking the lifecycle of a funds movement between institutions, modeled after BPMN credit-transfer process.",
+        "displayName": "Credit Transfer Flow",
         "icon": {
           "color": "#2D72D2",
           "name": "cube",
@@ -1312,24 +1578,12 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "bpmnProcessId": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "BpmnProcessId",
-            "rid": "ri.KariKawariFlow.bpmnProcessId",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "completedTimestamp": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "CompletedTimestamp",
-            "rid": "ri.KariKawariFlow.completedTimestamp",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.KariKawariFlow.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1342,6 +1596,18 @@
             },
             "displayName": "CreatedAt",
             "rid": "ri.KariKawariFlow.createdAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "destinationBicCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "DestinationBicCode",
+            "rid": "ri.KariKawariFlow.destinationBicCode",
             "status": {
               "type": "active"
             },
@@ -1384,6 +1650,42 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "flowAmount": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "FlowAmount",
+            "rid": "ri.KariKawariFlow.flowAmount",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "flowReference": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "FlowReference",
+            "rid": "ri.KariKawariFlow.flowReference",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "flowStatus": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "FlowStatus",
+            "rid": "ri.KariKawariFlow.flowStatus",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "governanceStatus": {
             "dataType": {
               "type": "string"
@@ -1396,24 +1698,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "retryCount": {
+          "initiationTimestamp": {
             "dataType": {
-              "type": "integer"
+              "type": "timestamp"
             },
-            "displayName": "RetryCount",
-            "rid": "ri.KariKawariFlow.retryCount",
+            "displayName": "InitiationTimestamp",
+            "rid": "ri.KariKawariFlow.initiationTimestamp",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "startedTimestamp": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "StartedTimestamp",
-            "rid": "ri.KariKawariFlow.startedTimestamp",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.KariKawariFlow.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "originatingBicCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OriginatingBicCode",
+            "rid": "ri.KariKawariFlow.originatingBicCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.KariKawariFlow.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1443,18 +1769,6 @@
             },
             "typeClasses": [],
             "visibility": "NORMAL"
-          },
-          "workflowState": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "WorkflowState",
-            "rid": "ri.KariKawariFlow.workflowState",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
           }
         },
         "rid": "ri.KariKawariFlow",
@@ -1466,7 +1780,7 @@
     "KikanTourokuRequest": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1475,10 +1789,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "proposedInstitution",
-          "cardinality": "MANY",
-          "displayName": "proposedInstitution",
-          "linkTypeRid": "ri.KikanTourokuRequest.registration-request-proposes.KinyuuKikan",
+          "apiName": "registeredInstitution",
+          "cardinality": "ONE",
+          "displayName": "registeredInstitution",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.KinyuuKikan.institution-registration-request.KikanTourokuRequest",
           "objectTypeApiName": "KinyuuKikan",
           "status": "ACTIVE"
         }
@@ -1487,7 +1802,7 @@
         "aliases": [],
         "apiName": "KikanTourokuRequest",
         "datasources": [],
-        "description": "A form-based request to register a new financial institution into the BIC directory.",
+        "description": "A request to register a new financial institution into the interbank messaging network.",
         "displayName": "Institution Registration Request",
         "icon": {
           "color": "#2D72D2",
@@ -1503,6 +1818,18 @@
             },
             "displayName": "ApprovalStatus",
             "rid": "ri.KikanTourokuRequest.approvalStatus",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.KikanTourokuRequest.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1569,36 +1896,72 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "proposedBic": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ProposedBic",
-            "rid": "ri.KikanTourokuRequest.proposedBic",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.KikanTourokuRequest.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "proposedName": {
+          "proposedBicCode": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ProposedName",
-            "rid": "ri.KikanTourokuRequest.proposedName",
+            "displayName": "ProposedBicCode",
+            "rid": "ri.KikanTourokuRequest.proposedBicCode",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "submittedTimestamp": {
+          "proposedCountryCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ProposedCountryCode",
+            "rid": "ri.KikanTourokuRequest.proposedCountryCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "proposedInstitutionName": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ProposedInstitutionName",
+            "rid": "ri.KikanTourokuRequest.proposedInstitutionName",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.KikanTourokuRequest.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "submissionDate": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "SubmittedTimestamp",
-            "rid": "ri.KikanTourokuRequest.submittedTimestamp",
+            "displayName": "SubmissionDate",
+            "rid": "ri.KikanTourokuRequest.submissionDate",
             "status": {
               "type": "active"
             },
@@ -1639,7 +2002,7 @@
     "KinyuuKikan": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1648,21 +2011,38 @@
       },
       "linkTypes": [
         {
-          "apiName": "sentMessages",
-          "cardinality": "ONE",
-          "displayName": "sentMessages",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.KokyakuSokinMessage.sokin-message-originates-from.KinyuuKikan",
-          "objectTypeApiName": "KokyakuSokinMessage",
+          "apiName": "registrationRequests",
+          "cardinality": "MANY",
+          "displayName": "registrationRequests",
+          "linkTypeRid": "ri.KinyuuKikan.institution-registration-request.KikanTourokuRequest",
+          "objectTypeApiName": "KikanTourokuRequest",
           "status": "ACTIVE"
         },
         {
-          "apiName": "registrationRequests",
+          "apiName": "issuingInstitution",
           "cardinality": "ONE",
-          "displayName": "registrationRequests",
+          "displayName": "issuingInstitution",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.KikanTourokuRequest.registration-request-proposes.KinyuuKikan",
-          "objectTypeApiName": "KikanTourokuRequest",
+          "linkTypeRid": "ri.KakuninTouhatsu.issuing-institution.KinyuuKikan",
+          "objectTypeApiName": "KakuninTouhatsu",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "repositoryAnchor",
+          "cardinality": "ONE",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.open-swift-interbank-messaging-to-repository-anchor.KinyuuKikan",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.open-swift-interbank-messaging-to-canonical-parent.KinyuuKikan",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
@@ -1670,7 +2050,7 @@
         "aliases": [],
         "apiName": "KinyuuKikan",
         "datasources": [],
-        "description": "A participating financial institution in the interbank messaging network, identified by BIC code.",
+        "description": "A participating financial institution (bank) in the interbank messaging network, identified by BIC code.",
         "displayName": "Financial Institution",
         "icon": {
           "color": "#2D72D2",
@@ -1686,6 +2066,18 @@
             },
             "displayName": "BicCode",
             "rid": "ri.KinyuuKikan.bicCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.KinyuuKikan.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1788,12 +2180,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "registrationTimestamp": {
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.KinyuuKikan.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "registrationDate": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "RegistrationTimestamp",
-            "rid": "ri.KinyuuKikan.registrationTimestamp",
+            "displayName": "RegistrationDate",
+            "rid": "ri.KinyuuKikan.registrationDate",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.KinyuuKikan.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1834,7 +2250,7 @@
     "KokyakuSokinMessage": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1843,35 +2259,19 @@
       },
       "linkTypes": [
         {
-          "apiName": "originatingInstitution",
+          "apiName": "creditTransferFlows",
           "cardinality": "MANY",
-          "displayName": "originatingInstitution",
-          "linkTypeRid": "ri.KokyakuSokinMessage.sokin-message-originates-from.KinyuuKikan",
-          "objectTypeApiName": "KinyuuKikan",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "acknowledgement",
-          "cardinality": "MANY",
-          "displayName": "acknowledgement",
-          "linkTypeRid": "ri.KokyakuSokinMessage.sokin-message-acknowledged-by.KakuninTouhatsu",
-          "objectTypeApiName": "KakuninTouhatsu",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "screeningDecision",
-          "cardinality": "MANY",
-          "displayName": "screeningDecision",
-          "linkTypeRid": "ri.KokyakuSokinMessage.sokin-message-screened-via.ShinsuKettei",
-          "objectTypeApiName": "ShinsuKettei",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "workflowInstance",
-          "cardinality": "MANY",
-          "displayName": "workflowInstance",
-          "linkTypeRid": "ri.KokyakuSokinMessage.sokin-message-executed-in.KariKawariFlow",
+          "displayName": "creditTransferFlows",
+          "linkTypeRid": "ri.KokyakuSokinMessage.remittance-message-flow.KariKawariFlow",
           "objectTypeApiName": "KariKawariFlow",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "screeningDecisions",
+          "cardinality": "MANY",
+          "displayName": "screeningDecisions",
+          "linkTypeRid": "ri.KokyakuSokinMessage.screening-decision-for-message.ShinsuKettei",
+          "objectTypeApiName": "ShinsuKettei",
           "status": "ACTIVE"
         }
       ],
@@ -1879,7 +2279,7 @@
         "aliases": [],
         "apiName": "KokyakuSokinMessage",
         "datasources": [],
-        "description": "An ISO 20022 pacs.008-equivalent customer credit transfer message sent between financial institutions.",
+        "description": "A customer-initiated remittance message (pacs.008 equivalent) to be transferred between financial institutions.",
         "displayName": "Customer Remittance Message",
         "icon": {
           "color": "#2D72D2",
@@ -1889,12 +2289,12 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "amount": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "double"
+              "type": "string"
             },
-            "displayName": "Amount",
-            "rid": "ri.KokyakuSokinMessage.amount",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.KokyakuSokinMessage.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1985,36 +2385,72 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "receiverBic": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ReceiverBic",
-            "rid": "ri.KokyakuSokinMessage.receiverBic",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.KokyakuSokinMessage.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "remittanceTimestamp": {
+          "receiverBicCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ReceiverBicCode",
+            "rid": "ri.KokyakuSokinMessage.receiverBicCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.KokyakuSokinMessage.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "senderBicCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "SenderBicCode",
+            "rid": "ri.KokyakuSokinMessage.senderBicCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "submissionTimestamp": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "RemittanceTimestamp",
-            "rid": "ri.KokyakuSokinMessage.remittanceTimestamp",
+            "displayName": "SubmissionTimestamp",
+            "rid": "ri.KokyakuSokinMessage.submissionTimestamp",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "senderBic": {
+          "transferAmount": {
             "dataType": {
-              "type": "string"
+              "type": "double"
             },
-            "displayName": "SenderBic",
-            "rid": "ri.KokyakuSokinMessage.senderBic",
+            "displayName": "TransferAmount",
+            "rid": "ri.KokyakuSokinMessage.transferAmount",
             "status": {
               "type": "active"
             },
@@ -2055,7 +2491,7 @@
     "ShinsuKettei": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -2064,11 +2500,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "screenedMessages",
+          "apiName": "screenedMessage",
           "cardinality": "ONE",
-          "displayName": "screenedMessages",
+          "displayName": "screenedMessage",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.KokyakuSokinMessage.sokin-message-screened-via.ShinsuKettei",
+          "linkTypeRid": "ri.KokyakuSokinMessage.screening-decision-for-message.ShinsuKettei",
           "objectTypeApiName": "KokyakuSokinMessage",
           "status": "ACTIVE"
         }
@@ -2077,7 +2513,7 @@
         "aliases": [],
         "apiName": "ShinsuKettei",
         "datasources": [],
-        "description": "A DMN-evaluated screening decision applied to a remittance message for compliance and risk assessment.",
+        "description": "A screening decision record produced by the DMN screening process for remittance messages.",
         "displayName": "Screening Decision",
         "icon": {
           "color": "#2D72D2",
@@ -2087,6 +2523,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.ShinsuKettei.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -2099,24 +2547,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "decisionResult": {
+          "decisionOutcome": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "DecisionResult",
-            "rid": "ri.ShinsuKettei.decisionResult",
+            "displayName": "DecisionOutcome",
+            "rid": "ri.ShinsuKettei.decisionOutcome",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "dmnVersion": {
+          "decisionTimestamp": {
             "dataType": {
-              "type": "string"
+              "type": "timestamp"
             },
-            "displayName": "DmnVersion",
-            "rid": "ri.ShinsuKettei.dmnVersion",
+            "displayName": "DecisionTimestamp",
+            "rid": "ri.ShinsuKettei.decisionTimestamp",
             "status": {
               "type": "active"
             },
@@ -2183,6 +2631,30 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.ShinsuKettei.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.ShinsuKettei.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "riskScore": {
             "dataType": {
               "type": "double"
@@ -2195,12 +2667,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "screeningTimestamp": {
+          "screenedMessageId": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "ScreeningTimestamp",
-            "rid": "ri.ShinsuKettei.screeningTimestamp",
+            "displayName": "ScreenedMessageId",
+            "rid": "ri.ShinsuKettei.screenedMessageId",
             "status": {
               "type": "active"
             },
@@ -2237,54 +2709,176 @@
         "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "openSwiftInterbankMessagingGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "openSwiftInterbankMessagingGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.open-swift-interbank-messaging-to-repository-anchor.KinyuuKikan",
+          "objectTypeApiName": "KinyuuKikan",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "openSwiftInterbankMessagingDomainItems",
+          "cardinality": "MANY",
+          "displayName": "openSwiftInterbankMessagingDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.open-swift-interbank-messaging-to-canonical-parent.KinyuuKikan",
+          "objectTypeApiName": "KinyuuKikan",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
+      },
+      "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "cloudItonamiAppItonamiOpenSwift",
-    "description": "Ontology for interbank payment messaging covering financial institutions, customer remittance messages, ACK/NACK acknowledgements, screening decisions, and credit transfer workflows modeled after ISO",
-    "displayName": "Open-Swift Interbank Payment Messaging Ontology",
+    "description": "Ontology for interbank payment messaging (ISO 20022 / pacs.008 equivalent) covering financial institution registration, customer remittance messages, credit transfer flows, screening decisions, and is",
+    "displayName": "Open-Swift Interbank Payment Messaging",
     "rid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-open-swift-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },

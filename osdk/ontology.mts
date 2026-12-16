@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,51 +34,92 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-open-swift under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
@@ -84,7 +128,7 @@ export const objKinyuuKikan = defineObject({
   apiName: "KinyuuKikan",
   displayName: "Financial Institution",
   pluralDisplayName: "Financial Institutions",
-  description: "A participating financial institution in the interbank messaging network, identified by BIC code.",
+  description: "A participating financial institution (bank) in the interbank messaging network, identified by BIC code.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
@@ -93,108 +137,15 @@ export const objKinyuuKikan = defineObject({
     bicCode: str(),
     institutionName: str(),
     countryCode: str(),
-    registrationTimestamp: ts(),
+    registrationDate: ts(),
     isActive: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objKokyakuSokinMessage = defineObject({
-  apiName: "KokyakuSokinMessage",
-  displayName: "Customer Remittance Message",
-  pluralDisplayName: "Customer Remittance Messages",
-  description: "An ISO 20022 pacs.008-equivalent customer credit transfer message sent between financial institutions.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    messageId: str(),
-    senderBic: str(),
-    receiverBic: str(),
-    amount: dbl(),
-    currencyCode: str(),
-    remittanceTimestamp: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objKakuninTouhatsu = defineObject({
-  apiName: "KakuninTouhatsu",
-  displayName: "Acknowledgement (ACK/NACK)",
-  pluralDisplayName: "Acknowledgement (ACK/NACK)s",
-  description: "An ACK or NACK response to a customer remittance message, indicating acceptance or rejection.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    ackType: str(),
-    reasonCode: str(),
-    responseTimestamp: ts(),
-    processingDurationMs: int(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objShinsuKettei = defineObject({
-  apiName: "ShinsuKettei",
-  displayName: "Screening Decision",
-  pluralDisplayName: "Screening Decisions",
-  description: "A DMN-evaluated screening decision applied to a remittance message for compliance and risk assessment.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    decisionResult: str(),
-    riskScore: dbl(),
-    screeningTimestamp: ts(),
-    dmnVersion: str(),
-    isEscalated: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objKariKawariFlow = defineObject({
-  apiName: "KariKawariFlow",
-  displayName: "Credit Transfer Workflow",
-  pluralDisplayName: "Credit Transfer Workflows",
-  description: "A BPMN-modeled credit transfer workflow instance tracking the end-to-end lifecycle of a payment.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    workflowState: str(),
-    startedTimestamp: ts(),
-    completedTimestamp: ts(),
-    bpmnProcessId: str(),
-    retryCount: int(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -204,129 +155,143 @@ export const objKikanTourokuRequest = defineObject({
   apiName: "KikanTourokuRequest",
   displayName: "Institution Registration Request",
   pluralDisplayName: "Institution Registration Requests",
-  description: "A form-based request to register a new financial institution into the BIC directory.",
+  description: "A request to register a new financial institution into the interbank messaging network.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    proposedBic: str(),
-    proposedName: str(),
-    submittedTimestamp: ts(),
+    proposedBicCode: str(),
+    proposedInstitutionName: str(),
+    proposedCountryCode: str(),
+    submissionDate: ts(),
     approvalStatus: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkSokinMessageOriginatesFrom = defineLink({
-  apiName: "sokinMessageOriginatesFrom",
-  one: {
-    object: objKokyakuSokinMessage,
-    metadata: {
-      apiName: "originatingInstitution",
-      displayName: "originatingInstitution",
-      pluralDisplayName: "originatingInstitution",
-      visibility: "NORMAL",
-    },
+export const objKokyakuSokinMessage = defineObject({
+  apiName: "KokyakuSokinMessage",
+  displayName: "Customer Remittance Message",
+  pluralDisplayName: "Customer Remittance Messages",
+  description: "A customer-initiated remittance message (pacs.008 equivalent) to be transferred between financial institutions.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    messageId: str(),
+    senderBicCode: str(),
+    receiverBicCode: str(),
+    transferAmount: dbl(),
+    currencyCode: str(),
+    submissionTimestamp: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
   },
-  toMany: {
-    object: objKinyuuKikan,
-    metadata: {
-      apiName: "sentMessages",
-      displayName: "sentMessages",
-      pluralDisplayName: "sentMessages",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
 });
 
-export const linkSokinMessageAcknowledgedBy = defineLink({
-  apiName: "sokinMessageAcknowledgedBy",
-  one: {
-    object: objKokyakuSokinMessage,
-    metadata: {
-      apiName: "acknowledgement",
-      displayName: "acknowledgement",
-      pluralDisplayName: "acknowledgement",
-      visibility: "NORMAL",
-    },
+export const objKariKawariFlow = defineObject({
+  apiName: "KariKawariFlow",
+  displayName: "Credit Transfer Flow",
+  pluralDisplayName: "Credit Transfer Flows",
+  description: "A credit transfer flow tracking the lifecycle of a funds movement between institutions, modeled after BPMN credit-transfer process.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    flowReference: str(),
+    originatingBicCode: str(),
+    destinationBicCode: str(),
+    flowAmount: dbl(),
+    flowStatus: str(),
+    initiationTimestamp: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
   },
-  toMany: {
-    object: objKakuninTouhatsu,
-    metadata: {
-      apiName: "acknowledgedMessages",
-      displayName: "acknowledgedMessages",
-      pluralDisplayName: "acknowledgedMessages",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
 });
 
-export const linkSokinMessageScreenedVia = defineLink({
-  apiName: "sokinMessageScreenedVia",
-  one: {
-    object: objKokyakuSokinMessage,
-    metadata: {
-      apiName: "screeningDecision",
-      displayName: "screeningDecision",
-      pluralDisplayName: "screeningDecision",
-      visibility: "NORMAL",
-    },
+export const objShinsuKettei = defineObject({
+  apiName: "ShinsuKettei",
+  displayName: "Screening Decision",
+  pluralDisplayName: "Screening Decisions",
+  description: "A screening decision record produced by the DMN screening process for remittance messages.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    screenedMessageId: str(),
+    decisionOutcome: str(),
+    riskScore: dbl(),
+    decisionTimestamp: ts(),
+    isEscalated: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
   },
-  toMany: {
-    object: objShinsuKettei,
-    metadata: {
-      apiName: "screenedMessages",
-      displayName: "screenedMessages",
-      pluralDisplayName: "screenedMessages",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
 });
 
-export const linkSokinMessageExecutedIn = defineLink({
-  apiName: "sokinMessageExecutedIn",
-  one: {
-    object: objKokyakuSokinMessage,
-    metadata: {
-      apiName: "workflowInstance",
-      displayName: "workflowInstance",
-      pluralDisplayName: "workflowInstance",
-      visibility: "NORMAL",
-    },
+export const objKakuninTouhatsu = defineObject({
+  apiName: "KakuninTouhatsu",
+  displayName: "Authenticated Payment Instruction",
+  pluralDisplayName: "Authenticated Payment Instructions",
+  description: "An authenticated and issued payment instruction ready for settlement in the interbank network.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    instructionReference: str(),
+    issuingBicCode: str(),
+    instructionAmount: dbl(),
+    issuanceTimestamp: ts(),
+    authenticationDigest: str(),
+    isSettled: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
   },
-  toMany: {
-    object: objKariKawariFlow,
-    metadata: {
-      apiName: "executedMessages",
-      displayName: "executedMessages",
-      pluralDisplayName: "executedMessages",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
 });
 
-export const linkRegistrationRequestProposes = defineLink({
-  apiName: "registrationRequestProposes",
+export const linkInstitutionRegistrationRequest = defineLink({
+  apiName: "institutionRegistrationRequest",
   one: {
-    object: objKikanTourokuRequest,
-    metadata: {
-      apiName: "proposedInstitution",
-      displayName: "proposedInstitution",
-      pluralDisplayName: "proposedInstitution",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
     object: objKinyuuKikan,
     metadata: {
       apiName: "registrationRequests",
@@ -335,14 +300,161 @@ export const linkRegistrationRequestProposes = defineLink({
       visibility: "NORMAL",
     },
   },
+  toMany: {
+    object: objKikanTourokuRequest,
+    metadata: {
+      apiName: "registeredInstitution",
+      displayName: "registeredInstitution",
+      pluralDisplayName: "registeredInstitution",
+      visibility: "NORMAL",
+    },
+  },
   manyForeignKeyProperty: "entityId",
+});
+
+export const linkRemittanceMessageFlow = defineLink({
+  apiName: "remittanceMessageFlow",
+  one: {
+    object: objKokyakuSokinMessage,
+    metadata: {
+      apiName: "creditTransferFlows",
+      displayName: "creditTransferFlows",
+      pluralDisplayName: "creditTransferFlows",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objKariKawariFlow,
+    metadata: {
+      apiName: "originatingMessage",
+      displayName: "originatingMessage",
+      pluralDisplayName: "originatingMessage",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkScreeningDecisionForMessage = defineLink({
+  apiName: "screeningDecisionForMessage",
+  one: {
+    object: objKokyakuSokinMessage,
+    metadata: {
+      apiName: "screeningDecisions",
+      displayName: "screeningDecisions",
+      pluralDisplayName: "screeningDecisions",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objShinsuKettei,
+    metadata: {
+      apiName: "screenedMessage",
+      displayName: "screenedMessage",
+      pluralDisplayName: "screenedMessage",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkFlowSettlementInstruction = defineLink({
+  apiName: "flowSettlementInstruction",
+  one: {
+    object: objKariKawariFlow,
+    metadata: {
+      apiName: "paymentInstructions",
+      displayName: "paymentInstructions",
+      pluralDisplayName: "paymentInstructions",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objKakuninTouhatsu,
+    metadata: {
+      apiName: "settledFlow",
+      displayName: "settledFlow",
+      pluralDisplayName: "settledFlow",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkIssuingInstitution = defineLink({
+  apiName: "issuingInstitution",
+  one: {
+    object: objKakuninTouhatsu,
+    metadata: {
+      apiName: "issuedInstructions",
+      displayName: "issuedInstructions",
+      pluralDisplayName: "issuedInstructions",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objKinyuuKikan,
+    metadata: {
+      apiName: "issuingInstitution",
+      displayName: "issuingInstitution",
+      pluralDisplayName: "issuingInstitution",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "openSwiftInterbankMessagingToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "openSwiftInterbankMessagingGovernedRecords",
+      displayName: "openSwiftInterbankMessagingGovernedRecords",
+      pluralDisplayName: "openSwiftInterbankMessagingGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objKinyuuKikan,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "openSwiftInterbankMessagingToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "openSwiftInterbankMessagingDomainItems",
+      displayName: "openSwiftInterbankMessagingDomainItems",
+      pluralDisplayName: "openSwiftInterbankMessagingDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objKinyuuKikan,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
 export const actionRegisterKinyuuKikan = defineCreateObjectAction({
   objectType: objKinyuuKikan,
   apiName: "register-kinyuu-kikan",
   displayName: "Register Financial Institution",
-  description: "Creates a new financial institution record in the BIC directory from an approved registration request.",
+  description: "Registers a new financial institution into the interbank messaging network with BIC validation and egress posture assignment.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
@@ -357,17 +469,36 @@ export const actionRegisterKinyuuKikan = defineCreateObjectAction({
   },
 });
 
+export const actionApproveTourokuRequest = defineCreateObjectAction({
+  objectType: objKikanTourokuRequest,
+  apiName: "approve-touroku-request",
+  displayName: "Approve Institution Registration Request",
+  description: "Approves a pending institution registration request, creating the corresponding KinyuuKikan record.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    proposedBicCode: reqStr(),
+    proposedInstitutionName: reqStr(),
+    proposedCountryCode: reqStr(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
 export const actionSubmitSokinMessage = defineCreateObjectAction({
   objectType: objKokyakuSokinMessage,
   apiName: "submit-sokin-message",
   displayName: "Submit Remittance Message",
-  description: "Creates a new customer remittance message and initiates the screening workflow.",
+  description: "Submits a customer-initiated remittance message (pacs.008 equivalent) into the interbank messaging pipeline.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     messageId: reqStr(),
-    senderBic: reqStr(),
-    receiverBic: reqStr(),
+    senderBicCode: reqStr(),
+    receiverBicCode: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -380,13 +511,13 @@ export const actionEvaluateShinsuKettei = defineCreateObjectAction({
   objectType: objShinsuKettei,
   apiName: "evaluate-shinsu-kettei",
   displayName: "Evaluate Screening Decision",
-  description: "Runs the DMN screening decision table against a remittance message and records the outcome.",
+  description: "Executes the DMN screening model against a remittance message and produces a screening decision record.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    decisionResult: reqStr(),
+    screenedMessageId: reqStr(),
+    decisionOutcome: reqStr(),
     riskScore: reqDbl(),
-    screeningTimestamp: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -398,14 +529,14 @@ export const actionEvaluateShinsuKettei = defineCreateObjectAction({
 export const actionIssueKakuninTouhatsu = defineCreateObjectAction({
   objectType: objKakuninTouhatsu,
   apiName: "issue-kakunin-touhatsu",
-  displayName: "Issue Acknowledgement",
-  description: "Generates an ACK or NACK acknowledgement for a processed remittance message.",
+  displayName: "Issue Authenticated Payment Instruction",
+  description: "Issues an authenticated payment instruction for a settled credit transfer flow, binding the instruction to the issuing institution.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    ackType: reqStr(),
-    reasonCode: reqStr(),
-    responseTimestamp: reqTs(),
+    instructionReference: reqStr(),
+    issuingBicCode: reqStr(),
+    instructionAmount: reqDbl(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -417,33 +548,14 @@ export const actionIssueKakuninTouhatsu = defineCreateObjectAction({
 export const actionAdvanceKariKawariFlow = defineCreateObjectAction({
   objectType: objKariKawariFlow,
   apiName: "advance-kari-kawari-flow",
-  displayName: "Advance Credit Transfer Workflow",
-  description: "Transitions the BPMN workflow instance to the next state in the credit transfer process.",
+  displayName: "Advance Credit Transfer Flow",
+  description: "Advances the state of a credit transfer flow through its BPMN lifecycle (pending → in-transit → settled).",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    workflowState: reqStr(),
-    startedTimestamp: reqTs(),
-    completedTimestamp: reqTs(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionApproveTourokuRequest = defineCreateObjectAction({
-  objectType: objKikanTourokuRequest,
-  apiName: "approve-touroku-request",
-  displayName: "Approve Registration Request",
-  description: "Approves or rejects a pending institution registration request.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    proposedBic: reqStr(),
-    proposedName: reqStr(),
-    submittedTimestamp: reqTs(),
+    flowReference: reqStr(),
+    originatingBicCode: reqStr(),
+    destinationBicCode: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

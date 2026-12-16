@@ -11,11 +11,11 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace submitSokinMessage {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    amount: {
-      displayName: 'Amount';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
-      type: 'double';
+      type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -59,23 +59,41 @@ export namespace submitSokinMessage {
       nullable: false;
       type: 'string';
     };
-    receiverBic: {
-      displayName: 'ReceiverBic';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    receiverBicCode: {
+      displayName: 'ReceiverBicCode';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    remittanceTimestamp: {
-      displayName: 'RemittanceTimestamp';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    senderBicCode: {
+      displayName: 'SenderBicCode';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    submissionTimestamp: {
+      displayName: 'SubmissionTimestamp';
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
     };
-    senderBic: {
-      displayName: 'SenderBic';
+    transferAmount: {
+      displayName: 'TransferAmount';
       multiplicity: false;
-      nullable: false;
-      type: 'string';
+      nullable: true;
+      type: 'double';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -92,10 +110,10 @@ export namespace submitSokinMessage {
   };
 
   /**
-   * Creates a new customer remittance message and initiates the screening workflow.
+   * Submits a customer-initiated remittance message (pacs.008 equivalent) into the interbank messaging pipeline.
    */
   export interface Params {
-    readonly amount?: ActionParam.PrimitiveType<'double'> | null;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -111,11 +129,17 @@ export namespace submitSokinMessage {
 
     readonly messageId: ActionParam.PrimitiveType<'string'>;
 
-    readonly receiverBic: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly remittanceTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly receiverBicCode: ActionParam.PrimitiveType<'string'>;
 
-    readonly senderBic: ActionParam.PrimitiveType<'string'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly senderBicCode: ActionParam.PrimitiveType<'string'>;
+
+    readonly submissionTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly transferAmount?: ActionParam.PrimitiveType<'double'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -125,7 +149,7 @@ export namespace submitSokinMessage {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Creates a new customer remittance message and initiates the screening workflow.
+     * Submits a customer-initiated remittance message (pacs.008 equivalent) into the interbank messaging pipeline.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: submitSokinMessage.Params,
@@ -140,13 +164,13 @@ export namespace submitSokinMessage {
 }
 
 /**
- * Creates a new customer remittance message and initiates the screening workflow.
+ * Submits a customer-initiated remittance message (pacs.008 equivalent) into the interbank messaging pipeline.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"double">} [amount]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"string">} [currencyCode]
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
@@ -154,16 +178,19 @@ export namespace submitSokinMessage {
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"string">} messageId
- * @param {ActionParam.PrimitiveType<"string">} receiverBic
- * @param {ActionParam.PrimitiveType<"timestamp">} [remittanceTimestamp]
- * @param {ActionParam.PrimitiveType<"string">} senderBic
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} receiverBicCode
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} senderBicCode
+ * @param {ActionParam.PrimitiveType<"timestamp">} [submissionTimestamp]
+ * @param {ActionParam.PrimitiveType<"double">} [transferAmount]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface submitSokinMessage extends ActionDefinition<submitSokinMessage.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'submitSokinMessage';
-    description: 'Creates a new customer remittance message and initiates the screening workflow.';
+    description: 'Submits a customer-initiated remittance message (pacs.008 equivalent) into the interbank messaging pipeline.';
     displayName: 'Submit Remittance Message';
     modifiedEntities: {
       KokyakuSokinMessage: {

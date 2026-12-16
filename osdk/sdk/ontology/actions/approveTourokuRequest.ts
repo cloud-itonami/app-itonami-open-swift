@@ -17,6 +17,12 @@ export namespace approveTourokuRequest {
       nullable: true;
       type: 'string';
     };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -47,22 +53,40 @@ export namespace approveTourokuRequest {
       nullable: false;
       type: 'string';
     };
-    proposedBic: {
-      displayName: 'ProposedBic';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    proposedBicCode: {
+      displayName: 'ProposedBicCode';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    proposedName: {
-      displayName: 'ProposedName';
+    proposedCountryCode: {
+      displayName: 'ProposedCountryCode';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    submittedTimestamp: {
-      displayName: 'SubmittedTimestamp';
+    proposedInstitutionName: {
+      displayName: 'ProposedInstitutionName';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    submissionDate: {
+      displayName: 'SubmissionDate';
+      multiplicity: false;
+      nullable: true;
       type: 'timestamp';
     };
     updatedAt: {
@@ -80,10 +104,12 @@ export namespace approveTourokuRequest {
   };
 
   /**
-   * Approves or rejects a pending institution registration request.
+   * Approves a pending institution registration request, creating the corresponding KinyuuKikan record.
    */
   export interface Params {
     readonly approvalStatus?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -95,11 +121,17 @@ export namespace approveTourokuRequest {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly proposedBic: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly proposedName: ActionParam.PrimitiveType<'string'>;
+    readonly proposedBicCode: ActionParam.PrimitiveType<'string'>;
 
-    readonly submittedTimestamp: ActionParam.PrimitiveType<'timestamp'>;
+    readonly proposedCountryCode: ActionParam.PrimitiveType<'string'>;
+
+    readonly proposedInstitutionName: ActionParam.PrimitiveType<'string'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly submissionDate?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -109,7 +141,7 @@ export namespace approveTourokuRequest {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Approves or rejects a pending institution registration request.
+     * Approves a pending institution registration request, creating the corresponding KinyuuKikan record.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: approveTourokuRequest.Params,
@@ -124,29 +156,33 @@ export namespace approveTourokuRequest {
 }
 
 /**
- * Approves or rejects a pending institution registration request.
+ * Approves a pending institution registration request, creating the corresponding KinyuuKikan record.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
  * @param {ActionParam.PrimitiveType<"string">} [approvalStatus]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} proposedBic
- * @param {ActionParam.PrimitiveType<"string">} proposedName
- * @param {ActionParam.PrimitiveType<"timestamp">} submittedTimestamp
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} proposedBicCode
+ * @param {ActionParam.PrimitiveType<"string">} proposedCountryCode
+ * @param {ActionParam.PrimitiveType<"string">} proposedInstitutionName
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [submissionDate]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface approveTourokuRequest extends ActionDefinition<approveTourokuRequest.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'approveTourokuRequest';
-    description: 'Approves or rejects a pending institution registration request.';
-    displayName: 'Approve Registration Request';
+    description: 'Approves a pending institution registration request, creating the corresponding KinyuuKikan record.';
+    displayName: 'Approve Institution Registration Request';
     modifiedEntities: {
       KikanTourokuRequest: {
         created: true;

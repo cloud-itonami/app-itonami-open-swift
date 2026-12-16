@@ -17,24 +17,33 @@ import type {
 
 export namespace ShinsuKettei {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'decisionResult'
-    | 'dmnVersion'
+    | 'decisionOutcome'
+    | 'decisionTimestamp'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
     | 'isEscalated'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'riskScore'
-    | 'screeningTimestamp'
+    | 'screenedMessageId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly screenedMessages: $SingleLinkAccessor<KokyakuSokinMessage>;
+    readonly screenedMessage: $SingleLinkAccessor<KokyakuSokinMessage>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -44,15 +53,15 @@ export namespace ShinsuKettei {
     /**
      *   property status: active
      *
-     *   display name: 'DecisionResult'
+     *   display name: 'DecisionOutcome'
      */
-    readonly decisionResult: $PropType['string'] | undefined;
+    readonly decisionOutcome: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'DmnVersion'
+     *   display name: 'DecisionTimestamp'
      */
-    readonly dmnVersion: $PropType['string'] | undefined;
+    readonly decisionTimestamp: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -86,15 +95,27 @@ export namespace ShinsuKettei {
     /**
      *   property status: active
      *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'RiskScore'
      */
     readonly riskScore: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ScreeningTimestamp'
+     *   display name: 'ScreenedMessageId'
      */
-    readonly screeningTimestamp: $PropType['timestamp'] | undefined;
+    readonly screenedMessageId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +158,7 @@ export interface ShinsuKettei extends $ObjectTypeDefinition {
     strictProps: ShinsuKettei.StrictProps;
     requiredProps: 'entityId';
     apiName: 'ShinsuKettei';
-    description: 'A DMN-evaluated screening decision applied to a remittance message for compliance and risk assessment.';
+    description: 'A screening decision record produced by the DMN screening process for remittance messages.';
     displayName: 'Screening Decision';
     icon: {
       type: 'blueprint';
@@ -146,18 +167,24 @@ export interface ShinsuKettei extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      screenedMessages: $ObjectMetadata.Link<KokyakuSokinMessage, false>;
+      screenedMessage: $ObjectMetadata.Link<KokyakuSokinMessage, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -167,15 +194,15 @@ export interface ShinsuKettei extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'DecisionResult'
+       *   display name: 'DecisionOutcome'
        */
-      decisionResult: $PropertyDef<'string', 'nullable', 'single'>;
+      decisionOutcome: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'DmnVersion'
+       *   display name: 'DecisionTimestamp'
        */
-      dmnVersion: $PropertyDef<'string', 'nullable', 'single'>;
+      decisionTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -209,15 +236,27 @@ export interface ShinsuKettei extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'RiskScore'
        */
       riskScore: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ScreeningTimestamp'
+       *   display name: 'ScreenedMessageId'
        */
-      screeningTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      screenedMessageId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

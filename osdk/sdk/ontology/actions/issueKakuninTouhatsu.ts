@@ -11,10 +11,16 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace issueKakuninTouhatsu {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    ackType: {
-      displayName: 'AckType';
+    authenticationDigest: {
+      displayName: 'AuthenticationDigest';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
+      type: 'string';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     createdAt: {
@@ -47,23 +53,47 @@ export namespace issueKakuninTouhatsu {
       nullable: false;
       type: 'string';
     };
-    processingDurationMs: {
-      displayName: 'ProcessingDurationMs';
+    instructionAmount: {
+      displayName: 'InstructionAmount';
       multiplicity: false;
-      nullable: true;
-      type: 'integer';
+      nullable: false;
+      type: 'double';
     };
-    reasonCode: {
-      displayName: 'ReasonCode';
+    instructionReference: {
+      displayName: 'InstructionReference';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    responseTimestamp: {
-      displayName: 'ResponseTimestamp';
+    isSettled: {
+      displayName: 'IsSettled';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
+    };
+    issuanceTimestamp: {
+      displayName: 'IssuanceTimestamp';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    issuingBicCode: {
+      displayName: 'IssuingBicCode';
       multiplicity: false;
       nullable: false;
-      type: 'timestamp';
+      type: 'string';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -80,10 +110,12 @@ export namespace issueKakuninTouhatsu {
   };
 
   /**
-   * Generates an ACK or NACK acknowledgement for a processed remittance message.
+   * Issues an authenticated payment instruction for a settled credit transfer flow, binding the instruction to the issuing institution.
    */
   export interface Params {
-    readonly ackType: ActionParam.PrimitiveType<'string'>;
+    readonly authenticationDigest?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -95,11 +127,19 @@ export namespace issueKakuninTouhatsu {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly processingDurationMs?: ActionParam.PrimitiveType<'integer'> | null;
+    readonly instructionAmount: ActionParam.PrimitiveType<'double'>;
 
-    readonly reasonCode: ActionParam.PrimitiveType<'string'>;
+    readonly instructionReference: ActionParam.PrimitiveType<'string'>;
 
-    readonly responseTimestamp: ActionParam.PrimitiveType<'timestamp'>;
+    readonly isSettled?: ActionParam.PrimitiveType<'boolean'> | null;
+
+    readonly issuanceTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly issuingBicCode: ActionParam.PrimitiveType<'string'>;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -109,7 +149,7 @@ export namespace issueKakuninTouhatsu {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Generates an ACK or NACK acknowledgement for a processed remittance message.
+     * Issues an authenticated payment instruction for a settled credit transfer flow, binding the instruction to the issuing institution.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: issueKakuninTouhatsu.Params,
@@ -124,29 +164,34 @@ export namespace issueKakuninTouhatsu {
 }
 
 /**
- * Generates an ACK or NACK acknowledgement for a processed remittance message.
+ * Issues an authenticated payment instruction for a settled credit transfer flow, binding the instruction to the issuing institution.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} ackType
+ * @param {ActionParam.PrimitiveType<"string">} [authenticationDigest]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"integer">} [processingDurationMs]
- * @param {ActionParam.PrimitiveType<"string">} reasonCode
- * @param {ActionParam.PrimitiveType<"timestamp">} responseTimestamp
+ * @param {ActionParam.PrimitiveType<"double">} instructionAmount
+ * @param {ActionParam.PrimitiveType<"string">} instructionReference
+ * @param {ActionParam.PrimitiveType<"boolean">} [isSettled]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [issuanceTimestamp]
+ * @param {ActionParam.PrimitiveType<"string">} issuingBicCode
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface issueKakuninTouhatsu extends ActionDefinition<issueKakuninTouhatsu.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'issueKakuninTouhatsu';
-    description: 'Generates an ACK or NACK acknowledgement for a processed remittance message.';
-    displayName: 'Issue Acknowledgement';
+    description: 'Issues an authenticated payment instruction for a settled credit transfer flow, binding the instruction to the issuing institution.';
+    displayName: 'Issue Authenticated Payment Instruction';
     modifiedEntities: {
       KakuninTouhatsu: {
         created: true;
