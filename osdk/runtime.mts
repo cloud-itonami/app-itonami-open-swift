@@ -16,6 +16,8 @@ import {
   type ExecutionMode,
 } from "./constants.mts";
 import { $Actions, $Interfaces, $Objects, $ontologyRid } from "./sdk/dist/index.js";
+import { openSwiftSqliteStore, SwiftSqliteStore } from "./sqlite-store.mts";
+import { getInstitutionByBic, listPendingTransfers, reconcileFlowStatus, verifyAuditChain } from "./queries.mts";
 
 const osdkDir = import.meta.dirname;
 const SECRET_PATTERNS = [
@@ -43,6 +45,8 @@ const FORBIDDEN_CREDENTIAL_KEYS = new Set([
 ]);
 
 export { $Actions, $Interfaces, $Objects, $ontologyRid };
+export { getInstitutionByBic, listPendingTransfers, reconcileFlowStatus, verifyAuditChain };
+export { openSwiftSqliteStore, SwiftSqliteStore };
 
 export interface ActionReceipt {
   readonly actionApiName: ActionApiName;
@@ -87,7 +91,8 @@ export function assertGreenCrossSafe(params: Record<string, unknown>): void {
   }
 }
 
-export function createDomainOsdkRuntime() {
+export function createDomainOsdkRuntime(opts: { dbPath?: string } = {}) {
+  const durableStore: SwiftSqliteStore | null = opts.dbPath !== undefined ? openSwiftSqliteStore(opts.dbPath) : null;
   const stores = new Map<string, Map<string, Record<string, unknown>>>();
   for (const objectType of Object.keys(OBJECT_TYPE_PRIMARY_KEYS)) {
     stores.set(objectType, new Map());
@@ -115,7 +120,12 @@ export function createDomainOsdkRuntime() {
       return { ok: false, reason: `Missing required primary key "${binding.primaryKey}"` };
     }
     const expectedDigest = computeValidationDigest(params);
-    if (typeof params.validationDigest === "string" && params.validationDigest.length > 0 && params.validationDigest !== expectedDigest) {
+    // STRICT (AWAI-4630): validation errors fail closed during VALIDATE_ONLY.
+    // Both modes require a present, matching validationDigest.
+    if (typeof params.validationDigest !== "string" || params.validationDigest.length === 0) {
+      return { ok: false, reason: "Missing validationDigest: VALIDATE_ONLY -> VALIDATE_AND_EXECUTE requires digest binding" };
+    }
+    if (params.validationDigest !== expectedDigest) {
       return { ok: false, reason: "Validation digest mismatch between VALIDATE_ONLY and execute payload" };
     }
 
@@ -152,6 +162,7 @@ export function createDomainOsdkRuntime() {
       updatedAt: receipt.recordedAt,
     };
     store.set(pkVal, record);
+    durableStore?.putObject(binding.objectType, pkVal, record, actionApiName);
     receipts.push(receipt);
     return { ok: true, receipt, record };
   }
@@ -171,6 +182,9 @@ export function createDomainOsdkRuntime() {
     executeAction,
     listObjects,
     getReceipts: () => [...receipts],
+    durableStore,
+    closeDurableStore: () => durableStore?.close(),
+    queries: durableStore ? { getInstitutionByBic: (bic: string) => getInstitutionByBic(durableStore, bic), listPendingTransfers: () => listPendingTransfers(durableStore), reconcileFlowStatus: (ref: string) => reconcileFlowStatus(durableStore, ref), verifyAuditChain: () => verifyAuditChain(durableStore) } : null,
   };
 }
 
