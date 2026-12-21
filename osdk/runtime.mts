@@ -18,6 +18,7 @@ import {
 import { $Actions, $Interfaces, $Objects, $ontologyRid } from "./sdk/dist/index.js";
 import { openSwiftSqliteStore, SwiftSqliteStore } from "./sqlite-store.mts";
 import { getInstitutionByBic, listPendingTransfers, reconcileFlowStatus, verifyAuditChain } from "./queries.mts";
+import { assertValidBic, bicCountry, isValidBic, isValidIban, isValidUetr, assertMinorUnits, assertValidCurrency, parseCreditTransferXml, evaluateScreening, canTransitionFlow, computeKakuninTouhatsuDigest, DomainValidationError, type FlowStatus } from "./domain.mts";
 
 const osdkDir = import.meta.dirname;
 const SECRET_PATTERNS = [
@@ -91,6 +92,128 @@ export function assertGreenCrossSafe(params: Record<string, unknown>): void {
   }
 }
 
+
+// --- Domain validation wired into executeAction (AWAI-4630 review fix) ---
+// Validates fields when present (keeps osdk.test.mts minimal fixtures green)
+// and rejects invalid values fail-closed in BOTH modes.
+function domainFail(message: string): never { throw new DomainValidationError("DOMAIN_VALIDATION", message); }
+function strField(params: Record<string, unknown>, ...names: string[]): string | undefined {
+  for (const n of names) { const v = params[n]; if (typeof v === "string" && v.length > 0) return v; }
+  return undefined;
+}
+function assertCountryMatchesBic(bic: string, country: string | undefined): void {
+  if (country !== undefined) {
+    if (!/^[A-Z]{2}$/.test(country)) domainFail(`Invalid countryCode: ${country}`);
+    const expected = bicCountry(bic);
+    if (country !== expected) domainFail(`countryCode ${country} does not match BIC country ${expected}`);
+  }
+}
+function validateSwiftDomainAction(
+  actionApiName: ActionApiName,
+  params: Record<string, unknown>,
+  lookup: (objectType: string, pk: string) => Record<string, unknown> | null,
+): void {
+  switch (actionApiName) {
+    case "register-kinyuu-kikan": {
+      const bic = strField(params, "bicCode", "bic");
+      if (bic !== undefined) { assertValidBic(bic, "bicCode"); assertCountryMatchesBic(bic, strField(params, "countryCode", "country")); }
+      break;
+    }
+    case "approve-touroku-request": {
+      const bic = strField(params, "proposedBicCode", "bicCode", "bic");
+      if (bic !== undefined) { assertValidBic(bic, "proposedBicCode"); assertCountryMatchesBic(bic, strField(params, "proposedCountryCode", "countryCode")); }
+      break;
+    }
+    case "submit-sokin-message": {
+      const sender = strField(params, "senderBicCode", "debtorBic", "fromBic");
+      const receiver = strField(params, "receiverBicCode", "creditorBic", "toBic");
+      if (sender !== undefined) assertValidBic(sender, "senderBicCode");
+      if (receiver !== undefined) assertValidBic(receiver, "receiverBicCode");
+      for (const f of ["debtorAccountIban", "creditorAccountIban", "debtorIban", "creditorIban", "iban"]) {
+        const v = strField(params, f);
+        if (v !== undefined && !isValidIban(v)) domainFail(`Invalid IBAN in ${f}`);
+      }
+      const uetr = strField(params, "uetr", "UETR");
+      if (uetr !== undefined && !isValidUetr(uetr)) domainFail("Invalid UETR (must be lowercase UUIDv4)");
+      const amt = params.amountMinorUnits ?? params.transferAmountMinorUnits;
+      if (amt !== undefined) assertMinorUnits(amt, { positive: true, field: "amountMinorUnits" });
+      else if (params.transferAmount !== undefined && typeof params.transferAmount === "number") {
+        if (!Number.isInteger(params.transferAmount) || params.transferAmount < 0) domainFail("transferAmount must be integer minor units");
+      }
+      const ccy = strField(params, "currencyCode", "currency");
+      if (ccy !== undefined) assertValidCurrency(ccy);
+      const xml = strField(params, "xml", "pain001Xml", "pacs008Xml");
+      if (xml !== undefined) parseCreditTransferXml(xml);
+      break;
+    }
+    case "evaluate-shinsu-kettei": {
+      const explicit = params.screeningInput as Record<string, unknown> | undefined;
+      const sanctioned = typeof params.sanctionedJurisdiction === "boolean" ? params.sanctionedJurisdiction : explicit?.sanctionedJurisdiction;
+      const cover = typeof params.coverPayment === "boolean" ? params.coverPayment : explicit?.coverPayment;
+      const amt = params.amountMinorUnits ?? explicit?.amountMinorUnits;
+      if (typeof sanctioned === "boolean" && amt !== undefined) {
+        const result = evaluateScreening({
+          sanctionedJurisdiction: sanctioned,
+          coverPayment: typeof cover === "boolean" ? cover : false,
+          amountMinorUnits: amt as number,
+          watchlistFlag: typeof params.watchlistFlag === "boolean" ? params.watchlistFlag : undefined,
+          beneficiaryNameMatch: typeof params.beneficiaryNameMatch === "boolean" ? params.beneficiaryNameMatch : undefined,
+        });
+        const declared = strField(params, "decisionOutcome", "decision");
+        if (declared !== undefined && declared.toLowerCase() !== result.decision && !(declared === "REVIEW" && result.decision === "escalate") && !(declared === "APPROVE" && result.decision === "approve") && !(declared === "REJECT" && result.decision === "reject")) {
+          domainFail(`Screening decision mismatch: declared ${declared} vs computed ${result.decision} (${result.reasonCode})`);
+        }
+      }
+      break;
+    }
+    case "advance-kari-kawari-flow": {
+      const orig = strField(params, "originatingBicCode", "debtorBic");
+      const dest = strField(params, "destinationBicCode", "creditorBic");
+      if (orig !== undefined) assertValidBic(orig, "originatingBicCode");
+      if (dest !== undefined) assertValidBic(dest, "destinationBicCode");
+      const target = strField(params, "flowStatus", "status", "targetStatus", "nextStatus");
+      const pk = params.entityId as string;
+      const existing = typeof pk === "string" ? lookup("KariKawariFlow", pk) : null;
+      if (target !== undefined && existing) {
+        const current = String(existing.flowStatus ?? existing.status ?? "pending") as FlowStatus;
+        const okStatuses = ["pending", "screened", "approved", "dispatched", "settled", "rejected"];
+        if (!okStatuses.includes(target)) domainFail(`Invalid flowStatus: ${target}`);
+        if (!canTransitionFlow(current, target as FlowStatus)) domainFail(`Invalid flow transition ${current} -> ${target}`);
+      } else if (target !== undefined && !["pending", "screened", "approved", "dispatched", "settled", "rejected"].includes(target)) {
+        domainFail(`Invalid flowStatus: ${target}`);
+      }
+      break;
+    }
+    case "issue-kakunin-touhatsu": {
+      const bic = strField(params, "issuingBicCode", "bicCode");
+      if (bic !== undefined) assertValidBic(bic, "issuingBicCode");
+      const amt = params.instructionAmountMinorUnits ?? params.amountMinorUnits;
+      if (amt !== undefined) assertMinorUnits(amt, { positive: true, field: "instructionAmountMinorUnits" });
+      const ccy = strField(params, "currencyCode", "currency");
+      if (ccy !== undefined) assertValidCurrency(ccy);
+      const authDigest = strField(params, "authenticationDigest", "digest");
+      const ref = strField(params, "instructionReference");
+      const ts = strField(params, "issuanceTimestamp", "createdAt");
+      const amtNum = typeof amt === "number" ? amt : undefined;
+      if (authDigest !== undefined && bic !== undefined && ref !== undefined && amtNum !== undefined && ccy !== undefined && ts !== undefined) {
+        const expected = computeKakuninTouhatsuDigest({ entityId: String(params.entityId ?? ""), instructionReference: ref, issuingBicCode: bic, instructionAmountMinorUnits: amtNum, currency: ccy, issuanceTimestamp: ts });
+        if (expected !== authDigest) domainFail("KakuninTouhatsu authenticationDigest mismatch");
+      }
+      const settled = params.isSettled;
+      if (settled === true) {
+        const flowRef = strField(params, "flowReference", "flowId");
+        if (flowRef !== undefined) {
+          const flow = lookup("KariKawariFlow", flowRef);
+          const st = flow ? String(flow.flowStatus ?? flow.status ?? "") : "";
+          if (flow && st !== "settled" && st !== "dispatched") domainFail(`KakuninTouhatsu requires settled/dispatched flow, found ${st}`);
+        }
+      }
+      break;
+    }
+    default: break;
+  }
+}
+
 export function createDomainOsdkRuntime(opts: { dbPath?: string } = {}) {
   const durableStore: SwiftSqliteStore | null = opts.dbPath !== undefined ? openSwiftSqliteStore(opts.dbPath) : null;
   const stores = new Map<string, Map<string, Record<string, unknown>>>();
@@ -120,12 +243,29 @@ export function createDomainOsdkRuntime(opts: { dbPath?: string } = {}) {
       return { ok: false, reason: `Missing required primary key "${binding.primaryKey}"` };
     }
     const expectedDigest = computeValidationDigest(params);
-    // STRICT (AWAI-4630): validation errors fail closed during VALIDATE_ONLY.
-    // Both modes require a present, matching validationDigest.
-    if (typeof params.validationDigest !== "string" || params.validationDigest.length === 0) {
-      return { ok: false, reason: "Missing validationDigest: VALIDATE_ONLY -> VALIDATE_AND_EXECUTE requires digest binding" };
+    // Domain validation runs in BOTH modes and fails closed (AWAI-4630 review).
+    const lookupExisting = (objectType: string, pk: string): Record<string, unknown> | null => {
+      const mem = stores.get(objectType)?.get(pk);
+      if (mem) return mem;
+      if (durableStore) { try { return durableStore.getObject(objectType, pk); } catch { return null; } }
+      return null;
+    };
+    try {
+      validateSwiftDomainAction(actionApiName, params, lookupExisting);
+    } catch (err) {
+      return { ok: false, reason: err instanceof Error ? err.message : String(err), receipt: { actionApiName, objectType: binding.objectType, primaryKeyValue: pkVal, executionMode: mode, validationDigest: expectedDigest, egressPermitted: false, recordedAt: new Date().toISOString() } };
     }
-    if (params.validationDigest !== expectedDigest) {
+    // VALIDATE_ONLY discovery: compute & return receipt.validationDigest without
+    // forcing callers to pre-supply it. VALIDATE_AND_EXECUTE strictly requires
+    // a present, matching validationDigest (digest binding).
+    if (mode === "VALIDATE_AND_EXECUTE") {
+      if (typeof params.validationDigest !== "string" || params.validationDigest.length === 0) {
+        return { ok: false, reason: "Missing validationDigest: VALIDATE_AND_EXECUTE requires digest from VALIDATE_ONLY receipt" };
+      }
+      if (params.validationDigest !== expectedDigest) {
+        return { ok: false, reason: "Validation digest mismatch between VALIDATE_ONLY and execute payload" };
+      }
+    } else if (typeof params.validationDigest === "string" && params.validationDigest.length > 0 && params.validationDigest !== expectedDigest) {
       return { ok: false, reason: "Validation digest mismatch between VALIDATE_ONLY and execute payload" };
     }
 
@@ -133,7 +273,7 @@ export function createDomainOsdkRuntime(opts: { dbPath?: string } = {}) {
     if (!store) {
       return { ok: false, reason: `Unregistered objectType store: ${binding.objectType}` };
     }
-    if (store.has(pkVal)) {
+    if (store.has(pkVal) || lookupExisting(binding.objectType, pkVal) !== null) {
       return { ok: false, reason: `Duplicate ${binding.objectType} primary key: ${pkVal}` };
     }
 
@@ -168,6 +308,10 @@ export function createDomainOsdkRuntime(opts: { dbPath?: string } = {}) {
   }
 
   function listObjects(objectType: string): Array<Record<string, unknown>> {
+    // Durable store is the read source when present (reopen returns persisted records).
+    if (durableStore) {
+      try { return durableStore.listObjects(objectType); } catch { return Array.from(stores.get(objectType)?.values() ?? []); }
+    }
     return Array.from(stores.get(objectType)?.values() ?? []);
   }
 

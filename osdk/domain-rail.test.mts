@@ -162,3 +162,62 @@ describe("AWAI-4630 SWIFT rails", () => {
     } finally { rmSync(root, { recursive: true, force: true }); }
   });
 });
+
+import { createDomainOsdkRuntime, computeValidationDigest } from "./runtime.mts";
+
+describe("AWAI-4630 review: runtime domain wiring + durable read source", () => {
+  const UETR2 = "f1e2d3c4-b5a6-4789-8abc-def012345678";
+  function payload(action: string, extra: Record<string, unknown>): Record<string, unknown> {
+    const base: Record<string, unknown> = { entityId: `rt-${action}-${Math.random().toString(36).slice(2, 8)}`, egressPermitted: false, executionMode: "VALIDATE_ONLY", governanceStatus: "admitted", createdAt: "2026-12-21T00:00:00.000Z", ...extra };
+    base.validationDigest = computeValidationDigest(base);
+    return base;
+  }
+  it("VALIDATE_ONLY computes digest without pre-supply; EXECUTE requires it", () => {
+    const rt = createDomainOsdkRuntime();
+    const noDigest: Record<string, unknown> = { entityId: "rt-discovery-1", bicCode: "DEUTDEFF", institutionName: "Deutsche Bank", countryCode: "DE", egressPermitted: false, executionMode: "VALIDATE_ONLY", governanceStatus: "admitted", createdAt: "2026-12-21T00:00:00.000Z" };
+    const dry = rt.executeAction("register-kinyuu-kikan", "VALIDATE_ONLY", noDigest);
+    assert.equal(dry.ok, true);
+    assert.match(dry.receipt!.validationDigest, /^[0-9a-f]{64}$/);
+    const execNoDigest = rt.executeAction("register-kinyuu-kikan", "VALIDATE_AND_EXECUTE", { ...noDigest, entityId: "rt-discovery-2" });
+    assert.equal(execNoDigest.ok, false);
+    const withDigest: Record<string, unknown> = { ...noDigest, entityId: "rt-discovery-3" };
+    withDigest.validationDigest = computeValidationDigest(withDigest);
+    assert.equal(rt.executeAction("register-kinyuu-kikan", "VALIDATE_AND_EXECUTE", withDigest).ok, true);
+  });
+  it("rejects invalid domain input in both modes fail-closed", () => {
+    const rt = createDomainOsdkRuntime();
+    assert.equal(rt.executeAction("register-kinyuu-kikan", "VALIDATE_ONLY", payload("register-kinyuu-kikan", { bicCode: "BAD", countryCode: "DE" })).ok, false);
+    assert.equal(rt.executeAction("register-kinyuu-kikan", "VALIDATE_ONLY", payload("register-kinyuu-kikan", { bicCode: "DEUTDEFF", countryCode: "FR" })).ok, false);
+    assert.equal(rt.executeAction("submit-sokin-message", "VALIDATE_ONLY", payload("submit-sokin-message", { messageId: "m1", senderBicCode: "DEUTDEFF", receiverBicCode: "CHASUS33", uetr: "bad", transferAmount: 100, currencyCode: "EUR" })).ok, false);
+    assert.equal(rt.executeAction("submit-sokin-message", "VALIDATE_ONLY", payload("submit-sokin-message", { messageId: "m2", senderBicCode: "DEUTDEFF", receiverBicCode: "CHASUS33", uetr: UETR2, amountMinorUnits: 12.5, currencyCode: "EUR" })).ok, false);
+    assert.equal(rt.executeAction("submit-sokin-message", "VALIDATE_AND_EXECUTE", payload("submit-sokin-message", { messageId: "m3", senderBicCode: "DEUTDEFF", receiverBicCode: "CHASUS33", uetr: UETR2, amountMinorUnits: 100, currencyCode: "eur" })).ok, false);
+    // Screening mismatch: sanctioned input computed reject vs declared approve
+    assert.equal(rt.executeAction("evaluate-shinsu-kettei", "VALIDATE_ONLY", payload("evaluate-shinsu-kettei", { screenedMessageId: "m1", decisionOutcome: "approve", sanctionedJurisdiction: true, coverPayment: false, amountMinorUnits: 100 })).ok, false);
+    assert.equal(rt.executeAction("evaluate-shinsu-kettei", "VALIDATE_ONLY", payload("evaluate-shinsu-kettei", { screenedMessageId: "m1", decisionOutcome: "approve", sanctionedJurisdiction: false, coverPayment: false, amountMinorUnits: 100 })).ok, true);
+  });
+  it("FSM: advance against stored flow rejects backward/skip", () => {
+    const rt = createDomainOsdkRuntime();
+    const create = payload("advance-kari-kawari-flow", { flowReference: "F1", flowStatus: "pending", originatingBicCode: "DEUTDEFF", destinationBicCode: "CHASUS33" });
+    assert.equal(rt.executeAction("advance-kari-kawari-flow", "VALIDATE_AND_EXECUTE", create).ok, true);
+    const skip = payload("advance-kari-kawari-flow", { entityId: create.entityId, flowReference: "F1", flowStatus: "settled", originatingBicCode: "DEUTDEFF", destinationBicCode: "CHASUS33" });
+    // duplicate PK also fails; use VALIDATE_ONLY to isolate FSM check
+    assert.equal(rt.executeAction("advance-kari-kawari-flow", "VALIDATE_ONLY", skip).ok, false);
+    const good = payload("advance-kari-kawari-flow", { entityId: `flow-next-${Math.random()}`, flowReference: "F1", flowStatus: "screened", originatingBicCode: "DEUTDEFF", destinationBicCode: "CHASUS33" });
+    assert.equal(rt.executeAction("advance-kari-kawari-flow", "VALIDATE_ONLY", good).ok, true);
+  });
+  it("reopen -> listObjects returns persisted records; duplicate PK rejected", () => {
+    const dir = mkdtempSync(join(process.env.TMPDIR ?? tmpdir(), "swift-rt-"));
+    const dbPath = join(dir, "rt.sqlite");
+    try {
+      const rt1 = createDomainOsdkRuntime({ dbPath });
+      const p1 = payload("register-kinyuu-kikan", { entityId: "DEUTDEFF", bicCode: "DEUTDEFF", institutionName: "Deutsche Bank", countryCode: "DE" });
+      assert.equal(rt1.executeAction("register-kinyuu-kikan", "VALIDATE_AND_EXECUTE", p1).ok, true);
+      rt1.closeDurableStore();
+      const rt2 = createDomainOsdkRuntime({ dbPath });
+      assert.equal(rt2.listObjects("KinyuuKikan").length, 1);
+      assert.equal(rt2.listObjects("KinyuuKikan")[0].bicCode, "DEUTDEFF");
+      assert.equal(rt2.executeAction("register-kinyuu-kikan", "VALIDATE_AND_EXECUTE", p1).ok, false);
+      rt2.closeDurableStore();
+    } finally { rmSync(dir, { recursive: true, force: true }); }
+  });
+});
