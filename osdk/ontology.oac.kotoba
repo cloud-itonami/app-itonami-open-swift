@@ -139,4 +139,31 @@
     (:authority :none-data-only)
     (:meaning "Advances the state of a credit transfer flow through its BPMN lifecycle (pending → in-transit → settled)."))
 
+
+  (class :open-swift-interbank-messaging/SwiftNetEnvelope
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :open-swift-interbank-messaging/entityId)
+    (:required [:open-swift-interbank-messaging/entityId :open-swift-interbank-messaging/messageId :open-swift-interbank-messaging/senderBicCode :open-swift-interbank-messaging/receiverBicCode :open-swift-interbank-messaging/service :open-swift-interbank-messaging/payloadKind])
+    (:invariant "A SwiftNetEnvelope wraps exactly one head.001.001.02 Business Application Header and one payload Document; live SWIFTNet dispatch requiresOwner=true." )
+    (:meaning "Structural head.001 BAH plus pacs.008/pacs.009/pacs.002/pacs.004/camt.054 envelope for the local InterAct/FileAct sandbox."))
+
+  (class :open-swift-interbank-messaging/GlobalRailProfile
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :open-swift-interbank-messaging/entityId)
+    (:required [:open-swift-interbank-messaging/entityId :open-swift-interbank-messaging/railId :open-swift-interbank-messaging/railName :open-swift-interbank-messaging/countryIso3 :open-swift-interbank-messaging/currencyCode :open-swift-interbank-messaging/iso20022Ready :open-swift-interbank-messaging/settlementModel])
+    (:invariant "Every GlobalRailProfile is a structural registry entry with verification-state hypothesis and requiresOwner=true; no live rail access is claimed." )
+    (:meaning "Global HVPS/IPS rail registry entry covering Fedwire, CHIPS, FedNow, T2, SEPA SCT Inst, CHAPS, FPS, BOJ-NET, Zengin, CIPS, Pix, UPI, PayNow/FAST and NPP."))
+
+  (class :open-swift-interbank-messaging/PaymentCorridorRoute
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :open-swift-interbank-messaging/entityId)
+    (:required [:open-swift-interbank-messaging/entityId :open-swift-interbank-messaging/fromCountryIso3 :open-swift-interbank-messaging/toCountryIso3 :open-swift-interbank-messaging/currencyCode :open-swift-interbank-messaging/amountMinorUnits :open-swift-interbank-messaging/hopCount :open-swift-interbank-messaging/requiresOwner])
+    (:invariant "Every PaymentCorridorRoute hop is requiresOwner=true and fees are null/unverified unless callerQuotes supply them; no FX conversion is invented." )
+    (:meaning "Deterministic Dijkstra corridor plan across domestic IPS/HVPS, SWIFTNet CBPR+ and optional x402-usdc-base fallback."))
 )

@@ -48,6 +48,46 @@ const FORBIDDEN_CREDENTIAL_KEYS = new Set([
 export { $Actions, $Interfaces, $Objects, $ontologyRid };
 export { getInstitutionByBic, listPendingTransfers, reconcileFlowStatus, verifyAuditChain };
 export { openSwiftSqliteStore, SwiftSqliteStore };
+export {
+  SWIFTNET_SERVICES,
+  SWIFTNET_LIVE_GATE,
+  LiveSwiftNetGateError,
+  LiveSwiftNetAllianceAdapter,
+  LocalInterActFileActSandbox,
+  GLOBAL_RAILS,
+  HEAD001_NS,
+  PACS009_NS,
+  PACS004_NS,
+  CAMT054_NS,
+  buildBusinessApplicationHeader,
+  parseBusinessApplicationHeader,
+  buildSwiftNetEnvelope,
+  parseSwiftNetEnvelope,
+  buildPacs009,
+  parsePacs009,
+  buildPacs004,
+  parsePacs004,
+  buildCamt054,
+  parseCamt054,
+  buildGpiStatusEnvelope,
+  getSwiftNetService,
+  getGlobalRail,
+  listGlobalRails,
+} from "./swiftnet-profile.mts";
+export type {
+  VerificationState,
+  SwiftNetServiceProfile,
+  SwiftNetServiceId,
+  BusinessApplicationHeaderInput,
+  ParsedBusinessApplicationHeader,
+  EnvelopePayloadKind,
+  ParsedSwiftNetEnvelope,
+  GlobalRailProfile,
+  GlobalRailKind,
+  SandboxRoundtripResult,
+} from "./swiftnet-profile.mts";
+export { planPaymentCorridor } from "./corridor-router.mts";
+export type { PlanPaymentCorridorInput, PaymentCorridorRoute, CorridorHop, CorridorHopKind, CallerQuote } from "./corridor-router.mts";
 
 export interface ActionReceipt {
   readonly actionApiName: ActionApiName;
